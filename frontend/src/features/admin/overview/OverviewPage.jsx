@@ -33,42 +33,58 @@ function OverviewPage() {
   const [reportsTotal, setReportsTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  const loadOverview = async () => {
+  const reloadOverview = () => {
     setLoading(true);
     setError("");
-    try {
-      const [overviewRes, verifRes, reportsRes] = await Promise.allSettled([
-        fetchAdminOverview(),
-        fetchAdminVerifications({ status: "pending", page: 1, limit: 3 }),
-        fetchAdminReports({ status: "pending", page: 1, limit: 3 }),
-      ]);
-
-      if (overviewRes.status === "rejected") {
-        throw overviewRes.reason;
-      }
-
-      setData(overviewRes.value);
-
-      if (verifRes.status === "fulfilled") {
-        setPendingVerifications(verifRes.value.items || []);
-        setVerificationsTotal(verifRes.value.total || 0);
-      }
-
-      if (reportsRes.status === "fulfilled") {
-        setOpenReports(reportsRes.value.items || []);
-        setReportsTotal(reportsRes.value.total || 0);
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to load overview stats.");
-    } finally {
-      setLoading(false);
-    }
+    setRefreshTick((t) => t + 1);
   };
 
   useEffect(() => {
-    loadOverview();
-  }, []);
+    let cancelled = false;
+
+    const fetchAll = async () => {
+      try {
+        const [overviewRes, verifRes, reportsRes] = await Promise.allSettled([
+          fetchAdminOverview(),
+          fetchAdminVerifications({ status: "pending", page: 1, limit: 3 }),
+          fetchAdminReports({ status: "pending", page: 1, limit: 3 }),
+        ]);
+
+        if (cancelled) return;
+
+        if (overviewRes.status === "rejected") {
+          throw overviewRes.reason;
+        }
+
+        setData(overviewRes.value);
+
+        if (verifRes.status === "fulfilled") {
+          setPendingVerifications(verifRes.value.items || []);
+          setVerificationsTotal(verifRes.value.total || 0);
+        }
+
+        if (reportsRes.status === "fulfilled") {
+          setOpenReports(reportsRes.value.items || []);
+          setReportsTotal(reportsRes.value.total || 0);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.response?.data?.message || "Failed to load overview stats.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchAll();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshTick]);
 
   if (loading) {
     return (
@@ -82,7 +98,7 @@ function OverviewPage() {
     return (
       <div className="overview-state-card" role="alert">
         <p>{error}</p>
-        <button type="button" className="overview-retry-btn" onClick={loadOverview}>
+        <button type="button" className="overview-retry-btn" onClick={reloadOverview}>
           Retry
         </button>
       </div>
@@ -113,7 +129,7 @@ function OverviewPage() {
           <button
             type="button"
             className="overview-refresh-btn"
-            onClick={loadOverview}
+            onClick={reloadOverview}
           >
             Refresh
           </button>

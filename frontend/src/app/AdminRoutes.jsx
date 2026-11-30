@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import AdminLayout from "../layouts/AdminLayout";
 import OverviewPage from "../features/admin/overview/OverviewPage";
+import UsersPage from "../features/admin/users/UsersPage";
 
 function AdminSectionPlaceholder({ title }) {
   return (
@@ -24,7 +25,7 @@ function AdminRoutes() {
       >
         <Route index element={<Navigate to="overview" replace />} />
         <Route path="overview" element={<OverviewPage />} />
-        <Route path="users" element={<AdminSectionPlaceholder title="User Management" />} />
+        <Route path="users" element={<UsersPage />} />
         <Route path="verifications" element={<AdminSectionPlaceholder title="Verification Requests" />} />
         <Route path="skills" element={<AdminSectionPlaceholder title="Categories & Skills" />} />
         <Route path="exchanges" element={<AdminSectionPlaceholder title="Exchanges & Sessions" />} />
