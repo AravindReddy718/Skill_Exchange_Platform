@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  LuArrowLeftRight,
+  LuFolderKanban,
+  LuLayoutGrid,
+  LuLogOut,
+  LuMenu,
+  LuShieldAlert,
+  LuShieldCheck,
+  LuUsers,
+} from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
 import "./AdminLayout.css";
 
@@ -9,75 +19,42 @@ const NAV_ITEMS = [
     label: "Overview",
     title: "Platform Overview",
     subtitle: "Monitor platform growth, active swaps, and popular skills.",
-    icon: (
-      <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="3" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="14" width="7" height="7" rx="1.5" />
-        <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      </svg>
-    ),
+    icon: <LuLayoutGrid className="admin-nav-icon" />,
   },
   {
     to: "/admin/users",
     label: "Users",
     title: "User Management",
     subtitle: "Search registered accounts, manage suspensions, and remove accounts.",
-    icon: (
-      <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
+    icon: <LuUsers className="admin-nav-icon" />,
   },
   {
     to: "/admin/verifications",
     label: "Verifications",
     title: "Verification Requests",
     subtitle: "Review certificates and approve or reject verified peer badges.",
-    icon: (
-      <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-    ),
+    icon: <LuShieldCheck className="admin-nav-icon" />,
   },
   {
     to: "/admin/skills",
     label: "Categories & Skills",
     title: "Categories & Skills",
     subtitle: "Manage official skill categories and remove spam skill listings.",
-    icon: (
-      <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <LuFolderKanban className="admin-nav-icon" />,
   },
   {
     to: "/admin/exchanges",
     label: "Exchanges & Sessions",
     title: "Exchanges & Sessions",
     subtitle: "Monitor exchange requests and sessions, or force-cancel disputes.",
-    icon: (
-      <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M7 16l-4-4 4-4M3 12h18M17 8l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    icon: <LuArrowLeftRight className="admin-nav-icon" />,
   },
   {
     to: "/admin/moderation",
     label: "Reports & Moderation",
     title: "Reports & Moderation",
     subtitle: "Review reported users, posts, and comments to take moderation action.",
-    icon: (
-      <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-        <line x1="12" y1="9" x2="12" y2="13" />
-        <line x1="12" y1="17" x2="12.01" y2="17" />
-      </svg>
-    ),
+    icon: <LuShieldAlert className="admin-nav-icon" />,
   },
 ];
 
@@ -136,8 +113,9 @@ function AdminLayout() {
             type="button"
             className="admin-logout-btn"
             onClick={handleLogout}
+            aria-label="Log out"
           >
-            Log out
+            <LuLogOut size={15} />
           </button>
         </div>
       </aside>
@@ -151,7 +129,7 @@ function AdminLayout() {
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation menu"
             >
-              Menu
+              <LuMenu size={18} />
             </button>
             <div>
               <h1 className="admin-header-title">{currentNav.title}</h1>

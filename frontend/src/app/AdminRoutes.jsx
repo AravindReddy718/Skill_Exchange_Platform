@@ -3,6 +3,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import AdminLayout from "../layouts/AdminLayout";
 import OverviewPage from "../features/admin/overview/OverviewPage";
 import UsersPage from "../features/admin/users/UsersPage";
+import VerificationsPage from "../features/admin/verifications/VerificationsPage";
 
 function AdminSectionPlaceholder({ title }) {
   return (
@@ -26,7 +27,7 @@ function AdminRoutes() {
         <Route index element={<Navigate to="overview" replace />} />
         <Route path="overview" element={<OverviewPage />} />
         <Route path="users" element={<UsersPage />} />
-        <Route path="verifications" element={<AdminSectionPlaceholder title="Verification Requests" />} />
+        <Route path="verifications" element={<VerificationsPage />} />
         <Route path="skills" element={<AdminSectionPlaceholder title="Categories & Skills" />} />
         <Route path="exchanges" element={<AdminSectionPlaceholder title="Exchanges & Sessions" />} />
         <Route path="moderation" element={<AdminSectionPlaceholder title="Reports & Moderation" />} />

@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  LuBadgeCheck,
+  LuBan,
+  LuDownload,
+  LuLock,
+  LuSearch,
+  LuTrash2,
+  LuUserCheck,
+  LuUsers,
+} from "react-icons/lu";
+import {
   deleteAdminUser,
   fetchAdminOverview,
   fetchAdminUsers,
@@ -178,7 +188,9 @@ function UsersPage() {
             <strong className="users-kpi-value">{total}</strong>
             <span className="users-kpi-sub">Matching current filter</span>
           </div>
-          <div className="users-kpi-icon">U</div>
+          <div className="users-kpi-icon">
+            <LuUsers size={18} />
+          </div>
         </article>
 
         <article className="users-kpi-card">
@@ -187,7 +199,9 @@ function UsersPage() {
             <strong className="users-kpi-value">{activeMembers}</strong>
             <span className="users-kpi-sub">Good standing</span>
           </div>
-          <div className="users-kpi-icon">✓</div>
+          <div className="users-kpi-icon">
+            <LuUserCheck size={18} />
+          </div>
         </article>
 
         <article className="users-kpi-card">
@@ -196,7 +210,9 @@ function UsersPage() {
             <strong className="users-kpi-value">{stats?.verifiedUsers ?? 0}</strong>
             <span className="users-kpi-sub">Verified peer badges</span>
           </div>
-          <div className="users-kpi-icon">★</div>
+          <div className="users-kpi-icon">
+            <LuBadgeCheck size={18} />
+          </div>
         </article>
 
         <article className="users-kpi-card">
@@ -207,23 +223,16 @@ function UsersPage() {
             </strong>
             <span className="users-kpi-sub">Restricted accounts</span>
           </div>
-          <div className="users-kpi-icon users-kpi-icon--amber">!</div>
+          <div className="users-kpi-icon users-kpi-icon--amber">
+            <LuBan size={18} />
+          </div>
         </article>
       </section>
 
       {/* Row 2: Search & Filter Card */}
       <section className="users-filter-card">
         <div className="users-search-wrap">
-          <svg
-            className="users-search-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
+          <LuSearch className="users-search-icon" size={16} />
           <input
             type="search"
             className="users-search-input"
@@ -277,6 +286,7 @@ function UsersPage() {
             onClick={handleExportCsv}
             disabled={users.length === 0}
           >
+            <LuDownload size={14} style={{ marginRight: 6, verticalAlign: "-2px" }} />
             Export CSV
           </button>
         </div>
@@ -363,7 +373,10 @@ function UsersPage() {
                     <td>{formatDate(u.createdAt)}</td>
                     <td>
                       {u.role === "admin" ? (
-                        <span className="protected-pill">Protected</span>
+                        <span className="protected-pill">
+                          <LuLock size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                          Protected
+                        </span>
                       ) : (
                         <div className="actions-cell">
                           <button
@@ -379,8 +392,9 @@ function UsersPage() {
                             className="btn-delete"
                             disabled={busyId === u._id}
                             onClick={() => setConfirmDeleteUser(u)}
+                            aria-label={`Delete ${u.name}`}
                           >
-                            Delete
+                            <LuTrash2 size={14} />
                           </button>
                         </div>
                       )}
