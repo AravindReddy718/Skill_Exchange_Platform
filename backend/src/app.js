@@ -7,6 +7,7 @@ import adminSkillsRoutes from "./modules/admin/skills/skills.routes.js";
 import adminExchangesRoutes from "./modules/admin/exchanges/exchanges.routes.js";
 import adminUsersRoutes from "./modules/admin/users/users.routes.js";
 import adminOverviewRoutes from "./modules/admin/overview/overview.routes.js";
+import adminModerationRoutes from "./modules/admin/moderation/moderation.routes.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 import profileRoutes from "./modules/member/profile/profile.routes.js";
 import discoveryRoutes from "./modules/member/discovery/discovery.routes.js";
@@ -55,6 +56,7 @@ app.use("/api/admin/skills", adminSkillsRoutes);
 app.use("/api/admin/exchanges", adminExchangesRoutes);
 app.use("/api/admin/users", adminUsersRoutes);
 app.use("/api/admin/overview", adminOverviewRoutes);
+app.use("/api/admin/moderation", adminModerationRoutes);
 
 // Centralized error handling (must be last)
 app.use(errorMiddleware);
