@@ -304,6 +304,8 @@
 .status-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 102px;
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
@@ -328,6 +330,8 @@
 }
 
 .btn-suspend {
+  min-width: 96px;
+  text-align: center;
   border: 1px solid var(--border-color);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -346,6 +350,8 @@
 }
 
 .btn-unsuspend {
+  min-width: 96px;
+  text-align: center;
   border: 1px solid transparent;
   background: var(--accent-mint-soft);
   color: var(--accent-primary);

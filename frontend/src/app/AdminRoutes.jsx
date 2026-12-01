@@ -4,6 +4,7 @@ import AdminLayout from "../layouts/AdminLayout";
 import OverviewPage from "../features/admin/overview/OverviewPage";
 import UsersPage from "../features/admin/users/UsersPage";
 import VerificationsPage from "../features/admin/verifications/VerificationsPage";
+import SkillsPage from "../features/admin/skills/SkillsPage";
 
 function AdminSectionPlaceholder({ title }) {
   return (
@@ -28,7 +29,7 @@ function AdminRoutes() {
         <Route path="overview" element={<OverviewPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="verifications" element={<VerificationsPage />} />
-        <Route path="skills" element={<AdminSectionPlaceholder title="Categories & Skills" />} />
+        <Route path="skills" element={<SkillsPage />} />
         <Route path="exchanges" element={<AdminSectionPlaceholder title="Exchanges & Sessions" />} />
         <Route path="moderation" element={<AdminSectionPlaceholder title="Reports & Moderation" />} />
       </Route>

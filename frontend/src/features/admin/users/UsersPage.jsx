@@ -57,6 +57,12 @@ function UsersPage() {
   const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(""), 5000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setPage(1);
       setSearch(searchInput.trim());
@@ -127,7 +133,24 @@ function UsersPage() {
     try {
       const res = await updateAdminUserStatus(user._id, !user.isSuspended);
       setFeedback(res.message);
-      setRefreshTick((t) => t + 1);
+      if (statusFilter === "all") {
+        // Update row in-place so row order and table position never shift
+        setUsers((prev) =>
+          prev.map((item) =>
+            item._id === user._id ? { ...item, isSuspended: !user.isSuspended } : item
+          )
+        );
+        setStats((prev) =>
+          prev
+            ? {
+                ...prev,
+                suspendedUsers: (prev.suspendedUsers || 0) + (user.isSuspended ? -1 : 1),
+              }
+            : prev
+        );
+      } else {
+        setRefreshTick((t) => t + 1);
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Failed to update user status.");
     } finally {

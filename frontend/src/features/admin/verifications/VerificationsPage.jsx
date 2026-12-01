@@ -64,6 +64,12 @@ function VerificationsPage() {
   const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(""), 5000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  useEffect(() => {
     let cancelled = false;
 
     const loadCounts = async () => {
