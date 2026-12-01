@@ -34,6 +34,18 @@ function ProfilePage() {
   });
 
   const [availableSkills, setAvailableSkills] = useState([]);
+  const [verifications, setVerifications] = useState([]);
+
+  const [verificationForm, setVerificationForm] = useState({
+    skill: "",
+    certificateName: "",
+    issuingOrganization: "",
+    certificateUrl: "",
+    issueDate: "",
+  });
+
+  const [submittingVerification, setSubmittingVerification] =
+    useState(false);
 
   const [skillsForm, setSkillsForm] = useState({
     skillsOffered: [],
@@ -55,15 +67,21 @@ function ProfilePage() {
 
   const fetchProfile = async () => {
     try {
-      const [profileResponse, skillsResponse] = await Promise.all([
+      const [
+        profileResponse,
+        skillsResponse,
+        verificationsResponse,
+      ] = await Promise.all([
         api.get("/member/profile"),
         api.get("/member/profile/skills/available"),
+        api.get("/member/profile/verifications"),
       ]);
 
       const data = profileResponse.data.profile;
 
       setProfile(data);
       setAvailableSkills(skillsResponse.data.skills);
+      setVerifications(verificationsResponse.data.verifications || []);
 
       setFormData({
         name: data.name || "",
@@ -314,6 +332,52 @@ function ProfilePage() {
     setEditingAvailability(false);
     setError("");
   };
+
+  // VERIFICATION FUNCTIONS
+
+const handleVerificationChange = (e) => {
+  setVerificationForm((current) => ({
+    ...current,
+    [e.target.name]: e.target.value,
+  }));
+};
+
+const handleVerificationSubmit = async (e) => {
+  e.preventDefault();
+
+  setSubmittingVerification(true);
+  setError("");
+  setMessage("");
+
+  try {
+    const response = await api.post(
+      "/member/profile/verifications",
+      verificationForm
+    );
+
+    setVerifications((current) => [
+      response.data.verification,
+      ...current,
+    ]);
+
+    setVerificationForm({
+      skill: "",
+      certificateName: "",
+      issuingOrganization: "",
+      certificateUrl: "",
+      issueDate: "",
+    });
+
+    setMessage("Verification submitted successfully");
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        "Failed to submit verification"
+    );
+  } finally {
+    setSubmittingVerification(false);
+  }
+};
 
   if (loading) return <p>Loading profile...</p>;
   if (error && !profile) return <p>{error}</p>;
@@ -617,6 +681,141 @@ function ProfilePage() {
           </form>
         )}
       </section>
+
+
+      {/* VERIFICATION SECTION */}
+
+      <section>
+        <h2>Skill Verification</h2>
+
+        <h3>Submit a Certificate</h3>
+
+        <form onSubmit={handleVerificationSubmit}>
+          <label htmlFor="verificationSkill">Skill</label>
+          <select
+            id="verificationSkill"
+            name="skill"
+            value={verificationForm.skill}
+            onChange={handleVerificationChange}
+            required
+          >
+            <option value="">Select a skill</option>
+
+            {availableSkills.map((skill) => (
+              <option key={skill._id} value={skill._id}>
+                {skill.name}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="certificateName">Certificate Name</label>
+          <input
+            id="certificateName"
+            name="certificateName"
+            value={verificationForm.certificateName}
+            onChange={handleVerificationChange}
+            required
+          />
+
+          <label htmlFor="issuingOrganization">
+            Issuing Organization
+          </label>
+          <input
+            id="issuingOrganization"
+            name="issuingOrganization"
+            value={verificationForm.issuingOrganization}
+            onChange={handleVerificationChange}
+            required
+          />
+
+          <label htmlFor="certificateUrl">Certificate URL</label>
+          <input
+            id="certificateUrl"
+            name="certificateUrl"
+            type="url"
+            value={verificationForm.certificateUrl}
+            onChange={handleVerificationChange}
+            required
+          />
+
+          <label htmlFor="issueDate">Issue Date</label>
+          <input
+            id="issueDate"
+            name="issueDate"
+            type="date"
+            value={verificationForm.issueDate}
+            onChange={handleVerificationChange}
+            max={new Date().toISOString().split("T")[0]}
+            required
+          />
+
+          <button
+            type="submit"
+            disabled={submittingVerification}
+          >
+            {submittingVerification
+              ? "Submitting..."
+              : "Submit for Verification"}
+          </button>
+        </form>
+
+        <h3>My Verification Requests</h3>
+
+        {verifications.length === 0 ? (
+          <p>No verification requests submitted yet.</p>
+        ) : (
+          verifications.map((verification) => (
+            <article
+              key={verification._id}
+              style={{
+                border: "1px solid #ccc",
+                padding: "12px",
+                margin: "12px 0",
+              }}
+            >
+              <h4>{verification.certificateName}</h4>
+
+              <p>
+                <strong>Skill:</strong>{" "}
+                {verification.skill?.name || "Unknown"}
+              </p>
+
+              <p>
+                <strong>Organization:</strong>{" "}
+                {verification.issuingOrganization}
+              </p>
+
+              <p>
+                <strong>Issue Date:</strong>{" "}
+                {new Date(
+                  verification.issueDate
+                ).toLocaleDateString()}
+              </p>
+
+              <p>
+                <strong>Status:</strong>{" "}
+                {verification.status.toUpperCase()}
+              </p>
+
+              <a
+                href={verification.certificateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Certificate
+              </a>
+
+              {verification.rejectionReason && (
+                <p>
+                  <strong>Rejection Reason:</strong>{" "}
+                  {verification.rejectionReason}
+                </p>
+              )}
+            </article>
+          ))
+        )}
+      </section>
+
     </div>
   );
 }

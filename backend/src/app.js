@@ -11,6 +11,9 @@ import errorMiddleware from "./middleware/errorMiddleware.js";
 import profileRoutes from "./modules/member/profile/profile.routes.js";
 import discoveryRoutes from "./modules/member/discovery/discovery.routes.js";
 import exchangeRoutes from "./modules/member/exchanges/exchanges.routes.js";
+import communityRoutes from "./modules/member/community/community.routes.js";
+import chatRoutes from "./modules/member/chat/chat.routes.js";
+import calendarRoutes from "./modules/member/calendar/calendar.routes.js";
 
 const app = express();
 
@@ -36,6 +39,16 @@ app.use("/api/member/discovery", discoveryRoutes);
 
 // Member exchange routes
 app.use("/api/member/exchanges", exchangeRoutes);
+
+// Member community routes
+app.use("/api/member/community", communityRoutes);
+
+// Member chat routes
+app.use("/api/member/chat", chatRoutes);
+
+// Member calendar routes
+app.use("/api/member/calendar", calendarRoutes);
+
 // Admin routes
 app.use("/api/admin/verifications", adminVerificationsRoutes);
 app.use("/api/admin/skills", adminSkillsRoutes);
