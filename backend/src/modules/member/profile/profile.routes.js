@@ -8,6 +8,8 @@ import {
   updateProfile,
   updateSkills,
   getAvailableSkillsController,
+  submitVerificationController,
+  getMyVerificationsController,
 } from "./profile.controller.js";
 
 const router = express.Router();
@@ -23,5 +25,9 @@ router.put("/", updateProfile);
 // Skills endpoints
 router.get("/skills/available", getAvailableSkillsController);
 router.put("/skills", updateSkills);
+
+// Verification endpoints
+router.post("/verifications", submitVerificationController);
+router.get("/verifications", getMyVerificationsController);
 
 export default router;
