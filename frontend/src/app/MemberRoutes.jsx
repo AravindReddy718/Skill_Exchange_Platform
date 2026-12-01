@@ -5,6 +5,9 @@ import ProtectedRoute from "./ProtectedRoute";
 import ProfilePage from "../features/member/profile/ProfilePage";
 import DiscoveryPage from "../features/member/discovery/DiscoveryPage";
 import ExchangesPage from "../features/member/exchanges/ExchangesPage";
+import ChatPage from "../features/member/chat/ChatPage";
+import CommunityPage from "../features/member/community/CommunityPage";
+import CalendarPage from "../features/member/calendar/CalendarPage";
 
 function MemberRoutes() {
   return (
@@ -40,6 +43,34 @@ function MemberRoutes() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/community"
+        element={
+          <ProtectedRoute allowedRoles={["member"]}>
+            <CommunityPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute allowedRoles={["member"]}>
+            <ChatPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/calendar"
+        element={
+          <ProtectedRoute allowedRoles={["member"]}>
+            <CalendarPage />
+          </ProtectedRoute>
+        }
+      />
+
     </Routes>
   );
 }

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import ExchangeRequest from "../../../models/ExchangeRequest.js";
 import User from "../../../models/User.js";
 import Skill from "../../../models/Skill.js";
+import Conversation from "../../../models/Conversation.js";
 
 const createError = (message, statusCode = 400) => {
   const error = new Error(message);
@@ -156,7 +157,46 @@ const updateRequestStatus = async (requestId, userId, allowedStatuses, newStatus
 };
 
 export const acceptExchangeRequest = async (requestId, userId) => {
-  return updateRequestStatus(requestId, userId, ["pending"], "accepted");
+  if (!mongoose.isValidObjectId(requestId)) {
+    throw createError("Invalid exchange request ID");
+  }
+
+  const request = await ExchangeRequest.findById(requestId);
+
+  if (!request) {
+    throw createError("Exchange request not found", 404);
+  }
+
+  if (request.receiver.toString() !== userId.toString()) {
+    throw createError("Only the receiver can accept this request", 403);
+  }
+
+  if (!["pending", "accepted"].includes(request.status)) {
+    throw createError(`Cannot accept request with status ${request.status}`);
+  }
+
+  if (request.status === "pending") {
+    request.status = "accepted";
+    await request.save();
+  }
+
+  // Create a conversation if one doesn't already exist
+  const conversation = await Conversation.findOneAndUpdate(
+    { exchangeRequest: request._id },
+    {
+      $setOnInsert: {
+        exchangeRequest: request._id,
+        participants: [request.sender, request.receiver],
+      },
+    },
+    {
+      new: true,
+      upsert: true,
+      setDefaultsOnInsert: true,
+    }
+  );
+
+  return request;
 };
 
 export const rejectExchangeRequest = async (requestId, userId) => {

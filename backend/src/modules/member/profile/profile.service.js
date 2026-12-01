@@ -1,6 +1,7 @@
-
+import mongoose from "mongoose";
 import User from "../../../models/User.js";
 import Skill from "../../../models/Skill.js";
+import Verification from "../../../models/Verification.js";
 
 const VALID_DAYS = [
   "monday",
@@ -233,3 +234,72 @@ export const getAvailableSkills = async () => {
   return skills;
 };
 
+// Submit a skill verification request
+export const submitVerification = async (userId, verificationData) => {
+  const {
+    skill,
+    certificateName,
+    issuingOrganization,
+    certificateUrl,
+    issueDate,
+  } = verificationData;
+
+  if (
+    !skill ||
+    !certificateName ||
+    !issuingOrganization ||
+    !certificateUrl ||
+    !issueDate
+  ) {
+    throw createError("All verification fields are required");
+  }
+
+  if (!mongoose.isValidObjectId(skill)) {
+    throw createError("Invalid skill ID");
+  }
+
+  const validSkill = await Skill.findOne({
+    _id: skill,
+    isActive: true,
+  });
+
+  if (!validSkill) {
+    throw createError("Skill not found or inactive", 404);
+  }
+
+  const date = new Date(issueDate);
+
+  if (Number.isNaN(date.getTime()) || date > new Date()) {
+    throw createError("Invalid certificate issue date");
+  }
+
+  const existingRequest = await Verification.findOne({
+    user: userId,
+    skill,
+    status: "pending",
+  });
+
+  if (existingRequest) {
+    throw createError(
+      "A pending verification already exists for this skill",
+      409
+    );
+  }
+
+  return Verification.create({
+    user: userId,
+    skill,
+    certificateName,
+    issuingOrganization,
+    certificateUrl,
+    issueDate: date,
+  });
+};
+
+// Get verification requests submitted by the logged-in member
+export const getMyVerifications = async (userId) => {
+  return Verification.find({ user: userId })
+    .populate("skill", "name category")
+    .populate("reviewedBy", "name username")
+    .sort({ createdAt: -1 });
+};
