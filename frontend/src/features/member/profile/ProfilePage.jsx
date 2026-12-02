@@ -1,6 +1,22 @@
-
 import { useEffect, useState } from "react";
+import {
+  LuAward,
+  LuBookOpen,
+  LuCalendar,
+  LuCheck,
+  LuCircleCheck,
+  LuClock,
+  LuExternalLink,
+  LuPencil,
+  LuPlus,
+  LuRefreshCw,
+  LuSlidersHorizontal,
+  LuSparkles,
+  LuTrash2,
+  LuUserCheck,
+} from "react-icons/lu";
 import api from "../../../services/api";
+import "./ProfilePage.css";
 
 const WEEKDAYS = [
   "monday",
@@ -18,6 +34,21 @@ const PROFICIENCY_LEVELS = [
   "advanced",
   "expert",
 ];
+
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] || "U").slice(0, 2).toUpperCase();
+}
+
+function formatMonthYear(dateValue) {
+  if (!dateValue) return "";
+  const d = new Date(dateValue);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
 
 function ProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -44,8 +75,7 @@ function ProfilePage() {
     issueDate: "",
   });
 
-  const [submittingVerification, setSubmittingVerification] =
-    useState(false);
+  const [submittingVerification, setSubmittingVerification] = useState(false);
 
   const [skillsForm, setSkillsForm] = useState({
     skillsOffered: [],
@@ -60,55 +90,68 @@ function ProfilePage() {
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [todayIso] = useState(() => new Date().toISOString().split("T")[0]);
 
   useEffect(() => {
-    fetchProfile();
+    let cancelled = false;
+
+    async function loadProfileData() {
+      try {
+        const [profileResponse, skillsResponse, verificationsResponse] =
+          await Promise.all([
+            api.get("/member/profile"),
+            api.get("/member/profile/skills/available"),
+            api.get("/member/profile/verifications"),
+          ]);
+
+        if (cancelled) return;
+
+        const data = profileResponse.data.profile;
+
+        setProfile(data);
+        setAvailableSkills(skillsResponse.data.skills || []);
+        setVerifications(verificationsResponse.data.verifications || []);
+
+        setFormData({
+          name: data.name || "",
+          bio: data.bio || "",
+          profilePicture: data.profilePicture || "",
+        });
+
+        setAvailability({
+          days: data.availability?.days || [],
+          timezone: data.availability?.timezone || "Asia/Kolkata",
+        });
+
+        setSkillsForm({
+          skillsOffered: (data.skillsOffered || []).map((item) => ({
+            skill: item.skill._id,
+            level: item.level,
+          })),
+          skillsWanted: (data.skillsWanted || []).map((skill) => skill._id),
+        });
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.response?.data?.message || "Failed to load profile");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadProfileData();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const fetchProfile = async () => {
-    try {
-      const [
-        profileResponse,
-        skillsResponse,
-        verificationsResponse,
-      ] = await Promise.all([
-        api.get("/member/profile"),
-        api.get("/member/profile/skills/available"),
-        api.get("/member/profile/verifications"),
-      ]);
-
-      const data = profileResponse.data.profile;
-
-      setProfile(data);
-      setAvailableSkills(skillsResponse.data.skills);
-      setVerifications(verificationsResponse.data.verifications || []);
-
-      setFormData({
-        name: data.name || "",
-        bio: data.bio || "",
-        profilePicture: data.profilePicture || "",
-      });
-
-      setAvailability({
-        days: data.availability?.days || [],
-        timezone: data.availability?.timezone || "Asia/Kolkata",
-      });
-
-      setSkillsForm({
-        skillsOffered: (data.skillsOffered || []).map((item) => ({
-          skill: item.skill._id,
-          level: item.level,
-        })),
-        skillsWanted: (data.skillsWanted || []).map((skill) => skill._id),
-      });
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to load profile");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // PROFILE FUNCTIONS
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => setMessage(""), 5000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   const handleProfileChange = (e) => {
     setFormData({
@@ -144,8 +187,6 @@ function ProfilePage() {
     setEditing(false);
     setError("");
   };
-
-  // SKILLS FUNCTIONS
 
   const toggleOfferedSkill = (skillId) => {
     setSkillsForm((current) => {
@@ -194,15 +235,10 @@ function ProfilePage() {
     setMessage("");
 
     try {
-      const response = await api.put(
-        "/member/profile/skills",
-        skillsForm
-      );
-
+      const response = await api.put("/member/profile/skills", skillsForm);
       const updatedProfile = response.data.profile;
 
       setProfile(updatedProfile);
-
       setSkillsForm({
         skillsOffered: (updatedProfile.skillsOffered || []).map((item) => ({
           skill: item.skill._id,
@@ -234,8 +270,6 @@ function ProfilePage() {
     setEditingSkills(false);
     setError("");
   };
-
-  // AVAILABILITY FUNCTIONS
 
   const toggleDay = (day) => {
     setAvailability((current) => {
@@ -301,12 +335,8 @@ function ProfilePage() {
     setMessage("");
 
     try {
-      const response = await api.put("/member/profile", {
-        availability,
-      });
-
+      const response = await api.put("/member/profile", { availability });
       setProfile(response.data.profile);
-
       setAvailability({
         days: response.data.profile.availability.days,
         timezone: response.data.profile.availability.timezone,
@@ -333,489 +363,780 @@ function ProfilePage() {
     setError("");
   };
 
-  // VERIFICATION FUNCTIONS
-
-const handleVerificationChange = (e) => {
-  setVerificationForm((current) => ({
-    ...current,
-    [e.target.name]: e.target.value,
-  }));
-};
-
-const handleVerificationSubmit = async (e) => {
-  e.preventDefault();
-
-  setSubmittingVerification(true);
-  setError("");
-  setMessage("");
-
-  try {
-    const response = await api.post(
-      "/member/profile/verifications",
-      verificationForm
-    );
-
-    setVerifications((current) => [
-      response.data.verification,
+  const handleVerificationChange = (e) => {
+    setVerificationForm((current) => ({
       ...current,
-    ]);
+      [e.target.name]: e.target.value,
+    }));
+  };
 
-    setVerificationForm({
-      skill: "",
-      certificateName: "",
-      issuingOrganization: "",
-      certificateUrl: "",
-      issueDate: "",
-    });
+  const handleVerificationSubmit = async (e) => {
+    e.preventDefault();
+    setSubmittingVerification(true);
+    setError("");
+    setMessage("");
 
-    setMessage("Verification submitted successfully");
-  } catch (err) {
-    setError(
-      err.response?.data?.message ||
-        "Failed to submit verification"
+    try {
+      const response = await api.post(
+        "/member/profile/verifications",
+        verificationForm
+      );
+
+      setVerifications((current) => [
+        response.data.verification,
+        ...current,
+      ]);
+
+      setVerificationForm({
+        skill: "",
+        certificateName: "",
+        issuingOrganization: "",
+        certificateUrl: "",
+        issueDate: "",
+      });
+
+      setMessage("Verification submitted successfully");
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Failed to submit verification"
+      );
+    } finally {
+      setSubmittingVerification(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="profile-page">
+        <div className="profile-card">Loading profile...</div>
+      </div>
     );
-  } finally {
-    setSubmittingVerification(false);
   }
-};
 
-  if (loading) return <p>Loading profile...</p>;
-  if (error && !profile) return <p>{error}</p>;
-  if (!profile) return <p>Profile not found.</p>;
+  if (error && !profile) {
+    return (
+      <div className="profile-page">
+        <div className="profile-alert profile-alert--error">{error}</div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="profile-page">
+        <div className="profile-card">Profile not found.</div>
+      </div>
+    );
+  }
+
+  const approvedSkillIds = new Set(
+    verifications
+      .filter((v) => v.status === "approved" && v.skill?._id)
+      .map((v) => v.skill._id)
+  );
+  const isVerifiedMember =
+    Boolean(profile.isVerified) || approvedSkillIds.size > 0;
+  const memberSince = formatMonthYear(profile.createdAt);
 
   return (
-    <div>
-      <h1>My Profile</h1>
+    <div className="profile-page">
+      <div className="profile-page-header">
+        <span className="profile-eyebrow">
+          <LuUserCheck size={13} />
+          Member Dashboard
+        </span>
+        <h1 className="profile-title">My Profile</h1>
+        <p className="profile-subtitle">
+          Manage your personal profile, exchange preferences, and availability.
+        </p>
+      </div>
 
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {error && (
+        <div role="alert" className="profile-alert profile-alert--error">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div role="status" className="profile-alert profile-alert--success">
+          {message}
+        </div>
+      )}
 
-      {/* PROFILE SECTION */}
-
-      <section>
+      {/* ── Profile Overview Card ───────────────────────────────────────────── */}
+      <section className="profile-card" aria-label="Profile overview">
         {editing ? (
-          <form onSubmit={handleProfileSave}>
-            <h2>Edit Profile</h2>
+          <form onSubmit={handleProfileSave} className="profile-form">
+            <div className="profile-card-head" style={{ marginBottom: 4 }}>
+              <h2 className="profile-card-title">Edit Profile</h2>
+            </div>
 
-            <label htmlFor="name">Name</label>
-            <input
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleProfileChange}
-              required
-            />
+            <div className="profile-form-grid">
+              <div className="profile-field">
+                <label htmlFor="name" className="profile-label">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  className="profile-input"
+                  value={formData.name}
+                  onChange={handleProfileChange}
+                  required
+                />
+              </div>
 
-            <label htmlFor="bio">Bio</label>
-            <textarea
-              id="bio"
-              name="bio"
-              value={formData.bio}
-              onChange={handleProfileChange}
-              maxLength={500}
-            />
+              <div className="profile-field">
+                <label htmlFor="profilePicture" className="profile-label">
+                  Profile Picture URL
+                </label>
+                <input
+                  id="profilePicture"
+                  name="profilePicture"
+                  type="url"
+                  className="profile-input"
+                  placeholder="https://..."
+                  value={formData.profilePicture}
+                  onChange={handleProfileChange}
+                />
+              </div>
+            </div>
 
-            <label htmlFor="profilePicture">Profile Picture URL</label>
-            <input
-              id="profilePicture"
-              name="profilePicture"
-              type="url"
-              value={formData.profilePicture}
-              onChange={handleProfileChange}
-            />
+            <div className="profile-field">
+              <label htmlFor="bio" className="profile-label">
+                Bio
+              </label>
+              <textarea
+                id="bio"
+                name="bio"
+                className="profile-textarea"
+                value={formData.bio}
+                onChange={handleProfileChange}
+                maxLength={500}
+              />
+            </div>
 
-            <button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Profile"}
-            </button>
-
-            <button type="button" onClick={handleProfileCancel}>
-              Cancel
-            </button>
+            <div className="profile-form-actions">
+              <button
+                type="submit"
+                className="profile-btn-primary"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save Profile"}
+              </button>
+              <button
+                type="button"
+                className="profile-btn-secondary"
+                onClick={handleProfileCancel}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         ) : (
-          <>
-            {profile.profilePicture && (
-              <img src={profile.profilePicture} alt="Profile" width="100" />
-            )}
-
-            <h2>{profile.name}</h2>
-            <p>@{profile.username}</p>
-            <p>{profile.bio || "No bio added yet."}</p>
-
-            <button onClick={() => setEditing(true)}>Edit Profile</button>
-          </>
-        )}
-      </section>
-
-      {/* SKILLS SECTION */}
-
-      <section>
-        <h2>My Skills</h2>
-
-        {!editingSkills ? (
-          <>
-            <h3>Skills I Can Teach</h3>
-
-            {profile.skillsOffered?.length ? (
-              <ul>
-                {profile.skillsOffered.map((item) => (
-                  <li key={item._id}>
-                    {item.skill?.name} — {item.level}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>No skills offered yet.</p>
-            )}
-
-            <h3>Skills I Want to Learn</h3>
-
-            {profile.skillsWanted?.length ? (
-              <ul>
-                {profile.skillsWanted.map((skill) => (
-                  <li key={skill._id}>{skill.name}</li>
-                ))}
-              </ul>
-            ) : (
-              <p>No skills selected yet.</p>
-            )}
-
-            <button onClick={() => setEditingSkills(true)}>
-              Edit Skills
-            </button>
-          </>
-        ) : (
-          <form onSubmit={handleSkillsSave}>
-            <h3>Select Skills You Can Teach</h3>
-
-            {availableSkills.map((skill) => {
-              const offeredItem = skillsForm.skillsOffered.find(
-                (item) => item.skill === skill._id
-              );
-
-              const isWanted = skillsForm.skillsWanted.includes(skill._id);
-
-              return (
-                <div key={skill._id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={Boolean(offeredItem)}
-                      disabled={isWanted}
-                      onChange={() => toggleOfferedSkill(skill._id)}
-                    />
-                    {skill.name} ({skill.category})
-                  </label>
-
-                  {offeredItem && (
-                    <select
-                      value={offeredItem.level}
-                      onChange={(e) =>
-                        updateSkillLevel(skill._id, e.target.value)
-                      }
-                    >
-                      {PROFICIENCY_LEVELS.map((level) => (
-                        <option key={level} value={level}>
-                          {level}
-                        </option>
-                      ))}
-                    </select>
+          <div className="profile-summary">
+            <div className="profile-summary-left">
+              <div className="profile-avatar-wrap">
+                <div className="profile-avatar-circle">
+                  {profile.profilePicture ? (
+                    <img src={profile.profilePicture} alt={profile.name} />
+                  ) : (
+                    getInitials(profile.name)
                   )}
                 </div>
-              );
-            })}
+                {isVerifiedMember && (
+                  <span
+                    className="profile-avatar-check"
+                    title="Verified Member"
+                  >
+                    <LuCheck size={13} />
+                  </span>
+                )}
+              </div>
 
-            <h3>Select Skills You Want to Learn</h3>
-
-            {availableSkills.map((skill) => {
-              const isOffered = skillsForm.skillsOffered.some(
-                (item) => item.skill === skill._id
-              );
-
-              return (
-                <div key={skill._id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={skillsForm.skillsWanted.includes(skill._id)}
-                      disabled={isOffered}
-                      onChange={() => toggleWantedSkill(skill._id)}
-                    />
-                    {skill.name} ({skill.category})
-                  </label>
+              <div>
+                <div className="profile-name-row">
+                  <h2 className="profile-name">{profile.name}</h2>
+                  {isVerifiedMember && (
+                    <span className="profile-verified-pill">
+                      <LuCircleCheck size={12} />
+                      Verified Member
+                    </span>
+                  )}
                 </div>
-              );
-            })}
+                <p className="profile-handle">@{profile.username}</p>
+                <p className="profile-bio">
+                  {profile.bio || "No bio added yet."}
+                </p>
 
-            <button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Skills"}
-            </button>
+                <div className="profile-meta-strip">
+                  {memberSince && (
+                    <span className="profile-meta-item">
+                      <LuCalendar size={13} />
+                      Member since {memberSince}
+                    </span>
+                  )}
+                  <span className="profile-meta-item">
+                    <LuAward size={13} />
+                    {approvedSkillIds.size} Verified{" "}
+                    {approvedSkillIds.size === 1 ? "Skill" : "Skills"}
+                  </span>
+                </div>
+              </div>
+            </div>
 
             <button
               type="button"
-              onClick={handleSkillsCancel}
-              disabled={saving}
+              className="profile-btn-secondary"
+              onClick={() => setEditing(true)}
             >
-              Cancel
+              <LuPencil size={13} />
+              Edit Profile
             </button>
+          </div>
+        )}
+      </section>
+
+      {/* ── My Skills Card ──────────────────────────────────────────────────── */}
+      <section className="profile-card" aria-label="My Skills">
+        <div className="profile-card-head">
+          <div>
+            <h2 className="profile-card-title">My Skills</h2>
+            <p className="profile-card-sub">
+              Skills you offer to teach and competencies you are looking to
+              learn.
+            </p>
+          </div>
+
+          {!editingSkills && (
+            <button
+              type="button"
+              className="profile-btn-secondary"
+              onClick={() => setEditingSkills(true)}
+            >
+              <LuSlidersHorizontal size={13} />
+              Edit Skills
+            </button>
+          )}
+        </div>
+
+        {!editingSkills ? (
+          <div className="profile-skills-columns">
+            <div>
+              <div className="profile-skills-col-head">
+                <span className="profile-skills-col-title">
+                  <LuBookOpen size={13} />
+                  Skills I Can Teach
+                </span>
+                <span className="profile-count-pill">
+                  {profile.skillsOffered?.length || 0} Active
+                </span>
+              </div>
+
+              {profile.skillsOffered?.length ? (
+                <div className="profile-skill-list">
+                  {profile.skillsOffered.map((item) => {
+                    const isVerified = approvedSkillIds.has(item.skill?._id);
+                    return (
+                      <div key={item._id} className="profile-skill-row">
+                        <span className="profile-skill-left">
+                          <LuBookOpen
+                            size={15}
+                            className="profile-skill-icon"
+                          />
+                          {item.skill?.name}
+                        </span>
+                        <span className="profile-skill-level">
+                          {item.level}
+                          {isVerified && <LuCircleCheck size={14} />}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="profile-empty-note">No skills offered yet.</p>
+              )}
+            </div>
+
+            <div>
+              <div className="profile-skills-col-head">
+                <span className="profile-skills-col-title profile-skills-col-title--learn">
+                  <LuSparkles size={13} />
+                  Skills I Want to Learn
+                </span>
+                <span className="profile-count-pill profile-count-pill--slate">
+                  {profile.skillsWanted?.length || 0} Desired
+                </span>
+              </div>
+
+              {profile.skillsWanted?.length ? (
+                <div className="profile-skill-list">
+                  {profile.skillsWanted.map((skill) => (
+                    <div
+                      key={skill._id}
+                      className="profile-skill-row profile-skill-row--learn"
+                    >
+                      <span className="profile-skill-left">
+                        <LuSparkles
+                          size={15}
+                          className="profile-skill-icon--learn"
+                        />
+                        {skill.name}
+                      </span>
+                      <span className="profile-skill-level profile-skill-level--learn">
+                        Learning
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="profile-empty-note">No skills selected yet.</p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSkillsSave} className="profile-form">
+            <div className="profile-skills-columns">
+              <div>
+                <h3 className="profile-label" style={{ marginBottom: 8 }}>
+                  Select Skills You Can Teach
+                </h3>
+                <div className="profile-checklist-box">
+                  {availableSkills.map((skill) => {
+                    const offeredItem = skillsForm.skillsOffered.find(
+                      (item) => item.skill === skill._id
+                    );
+                    const isWanted = skillsForm.skillsWanted.includes(skill._id);
+
+                    return (
+                      <div key={skill._id} className="profile-check-item">
+                        <label className="profile-check-label">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(offeredItem)}
+                            disabled={isWanted}
+                            onChange={() => toggleOfferedSkill(skill._id)}
+                          />
+                          <span>
+                            {skill.name} ({skill.category})
+                          </span>
+                        </label>
+
+                        {offeredItem && (
+                          <select
+                            className="profile-level-select"
+                            value={offeredItem.level}
+                            onChange={(e) =>
+                              updateSkillLevel(skill._id, e.target.value)
+                            }
+                          >
+                            {PROFICIENCY_LEVELS.map((level) => (
+                              <option key={level} value={level}>
+                                {level}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="profile-label" style={{ marginBottom: 8 }}>
+                  Select Skills You Want to Learn
+                </h3>
+                <div className="profile-checklist-box">
+                  {availableSkills.map((skill) => {
+                    const isOffered = skillsForm.skillsOffered.some(
+                      (item) => item.skill === skill._id
+                    );
+
+                    return (
+                      <div key={skill._id} className="profile-check-item">
+                        <label className="profile-check-label">
+                          <input
+                            type="checkbox"
+                            checked={skillsForm.skillsWanted.includes(skill._id)}
+                            disabled={isOffered}
+                            onChange={() => toggleWantedSkill(skill._id)}
+                          />
+                          <span>
+                            {skill.name} ({skill.category})
+                          </span>
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-form-actions">
+              <button
+                type="submit"
+                className="profile-btn-primary"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save Skills"}
+              </button>
+              <button
+                type="button"
+                className="profile-btn-secondary"
+                onClick={handleSkillsCancel}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         )}
       </section>
 
-      {/* AVAILABILITY SECTION */}
-
-      <section>
-        <h2>My Availability</h2>
-
-        {availability.days.length ? (
-          availability.days.map((entry) => (
-            <div key={entry.day}>
-              <strong>{entry.day}</strong>
-
-              {entry.slots.map((slot, index) => (
-                <p key={index}>
-                  {slot.start} – {slot.end}
-                </p>
-              ))}
+      {/* ── My Availability Card ────────────────────────────────────────────── */}
+      <section className="profile-card" aria-label="My Availability">
+        <div className="profile-card-head">
+          <div>
+            <div className="profile-card-title-row">
+              <h2 className="profile-card-title">My Availability</h2>
+              <span className="profile-timezone-pill">
+                <LuClock size={12} />
+                Timezone: {availability.timezone}
+              </span>
             </div>
-          ))
-        ) : (
-          <p>No availability added yet.</p>
-        )}
+            <p className="profile-card-sub">
+              Preferred hours for 1-on-1 virtual mentoring sessions.
+            </p>
+          </div>
 
-        <p>Timezone: {availability.timezone}</p>
+          {!editingAvailability && (
+            <button
+              type="button"
+              className="profile-btn-secondary"
+              onClick={() => setEditingAvailability(true)}
+            >
+              <LuCalendar size={13} />
+              Edit Availability
+            </button>
+          )}
+        </div>
 
-        {!editingAvailability && (
-          <button onClick={() => setEditingAvailability(true)}>
-            Edit Availability
-          </button>
-        )}
-
-        {editingAvailability && (
-          <form onSubmit={handleAvailabilitySave}>
-            <h3>Edit Weekly Availability</h3>
-
-            <div>
-              {WEEKDAYS.map((day) => (
-                <label key={day} style={{ display: "block" }}>
-                  <input
-                    type="checkbox"
-                    checked={availability.days.some(
-                      (entry) => entry.day === day
+        {!editingAvailability ? (
+          <>
+            {availability.days.length ? (
+              <div className="profile-avail-grid">
+                {availability.days.map((entry) => (
+                  <div key={entry.day} className="profile-avail-day">
+                    <div className="profile-avail-day-head">
+                      <span>{entry.day}</span>
+                      <span className="profile-avail-dot" />
+                    </div>
+                    {entry.slots.length ? (
+                      entry.slots.map((slot, index) => (
+                        <span key={index} className="profile-slot-pill">
+                          <LuClock size={12} />
+                          {slot.start} – {slot.end}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="profile-empty-note">No slots set</span>
                     )}
-                    onChange={() => toggleDay(day)}
-                  />
-                  {day}
-                </label>
-              ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="profile-empty-note">No availability added yet.</p>
+            )}
+
+            <div className="profile-info-banner">
+              <LuRefreshCw size={14} />
+              <span>
+                Instant calendar invites are synchronized with your session
+                schedule upon confirmation.
+              </span>
+            </div>
+          </>
+        ) : (
+          <form onSubmit={handleAvailabilitySave} className="profile-form">
+            <div className="profile-days-row">
+              {WEEKDAYS.map((day) => {
+                const active = availability.days.some(
+                  (entry) => entry.day === day
+                );
+                return (
+                  <label
+                    key={day}
+                    className={`profile-day-chip ${
+                      active ? "profile-day-chip--active" : ""
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      onChange={() => toggleDay(day)}
+                    />
+                    <span>{day}</span>
+                  </label>
+                );
+              })}
             </div>
 
             {availability.days.map((entry) => (
-              <div key={entry.day}>
-                <h4>{entry.day}</h4>
+              <div key={entry.day} className="profile-slot-editor-card">
+                <strong
+                  className="profile-label"
+                  style={{ textTransform: "capitalize" }}
+                >
+                  {entry.day}
+                </strong>
 
                 {entry.slots.map((slot, index) => (
-                  <div key={index}>
+                  <div key={index} className="profile-slot-editor-row">
                     <input
                       type="time"
+                      className="profile-input"
+                      style={{ width: "auto" }}
                       value={slot.start}
                       onChange={(e) =>
                         updateSlot(entry.day, index, "start", e.target.value)
                       }
                       required
                     />
-
+                    <span>to</span>
                     <input
                       type="time"
+                      className="profile-input"
+                      style={{ width: "auto" }}
                       value={slot.end}
                       onChange={(e) =>
                         updateSlot(entry.day, index, "end", e.target.value)
                       }
                       required
                     />
-
                     <button
                       type="button"
+                      className="profile-btn-secondary"
                       onClick={() => removeSlot(entry.day, index)}
                     >
+                      <LuTrash2 size={13} />
                       Remove
                     </button>
                   </div>
                 ))}
 
-                <button type="button" onClick={() => addSlot(entry.day)}>
+                <button
+                  type="button"
+                  className="profile-btn-secondary"
+                  style={{ width: "fit-content" }}
+                  onClick={() => addSlot(entry.day)}
+                >
+                  <LuPlus size={13} />
                   Add Time Slot
                 </button>
               </div>
             ))}
 
-            <label htmlFor="timezone">Timezone</label>
+            <div className="profile-field" style={{ maxWidth: 280 }}>
+              <label htmlFor="timezone" className="profile-label">
+                Timezone
+              </label>
+              <select
+                id="timezone"
+                className="profile-select"
+                value={availability.timezone}
+                onChange={(e) =>
+                  setAvailability({
+                    ...availability,
+                    timezone: e.target.value,
+                  })
+                }
+              >
+                <option value="Asia/Kolkata">Asia/Kolkata</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="America/New_York">America/New_York</option>
+              </select>
+            </div>
 
-            <select
-              id="timezone"
-              value={availability.timezone}
-              onChange={(e) =>
-                setAvailability({
-                  ...availability,
-                  timezone: e.target.value,
-                })
-              }
-            >
-              <option value="Asia/Kolkata">Asia/Kolkata</option>
-              <option value="Asia/Dubai">Asia/Dubai</option>
-              <option value="Europe/London">Europe/London</option>
-              <option value="America/New_York">America/New_York</option>
-            </select>
-
-            <button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Availability"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleAvailabilityCancel}
-              disabled={saving}
-            >
-              Cancel
-            </button>
+            <div className="profile-form-actions">
+              <button
+                type="submit"
+                className="profile-btn-primary"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save Availability"}
+              </button>
+              <button
+                type="button"
+                className="profile-btn-secondary"
+                onClick={handleAvailabilityCancel}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         )}
       </section>
 
+      {/* ── Skill Verification Card ─────────────────────────────────────────── */}
+      <section className="profile-card" aria-label="Skill Verification">
+        <div className="profile-card-head">
+          <div>
+            <h2 className="profile-card-title">Skill Verification</h2>
+            <p className="profile-card-sub">
+              Submit a certificate to earn a verified badge on your skills.
+            </p>
+          </div>
+        </div>
 
-      {/* VERIFICATION SECTION */}
-
-      <section>
-        <h2>Skill Verification</h2>
-
-        <h3>Submit a Certificate</h3>
-
-        <form onSubmit={handleVerificationSubmit}>
-          <label htmlFor="verificationSkill">Skill</label>
-          <select
-            id="verificationSkill"
-            name="skill"
-            value={verificationForm.skill}
-            onChange={handleVerificationChange}
-            required
-          >
-            <option value="">Select a skill</option>
-
-            {availableSkills.map((skill) => (
-              <option key={skill._id} value={skill._id}>
-                {skill.name}
-              </option>
-            ))}
-          </select>
-
-          <label htmlFor="certificateName">Certificate Name</label>
-          <input
-            id="certificateName"
-            name="certificateName"
-            value={verificationForm.certificateName}
-            onChange={handleVerificationChange}
-            required
-          />
-
-          <label htmlFor="issuingOrganization">
-            Issuing Organization
-          </label>
-          <input
-            id="issuingOrganization"
-            name="issuingOrganization"
-            value={verificationForm.issuingOrganization}
-            onChange={handleVerificationChange}
-            required
-          />
-
-          <label htmlFor="certificateUrl">Certificate URL</label>
-          <input
-            id="certificateUrl"
-            name="certificateUrl"
-            type="url"
-            value={verificationForm.certificateUrl}
-            onChange={handleVerificationChange}
-            required
-          />
-
-          <label htmlFor="issueDate">Issue Date</label>
-          <input
-            id="issueDate"
-            name="issueDate"
-            type="date"
-            value={verificationForm.issueDate}
-            onChange={handleVerificationChange}
-            max={new Date().toISOString().split("T")[0]}
-            required
-          />
-
-          <button
-            type="submit"
-            disabled={submittingVerification}
-          >
-            {submittingVerification
-              ? "Submitting..."
-              : "Submit for Verification"}
-          </button>
-        </form>
-
-        <h3>My Verification Requests</h3>
-
-        {verifications.length === 0 ? (
-          <p>No verification requests submitted yet.</p>
-        ) : (
-          verifications.map((verification) => (
-            <article
-              key={verification._id}
-              style={{
-                border: "1px solid #ccc",
-                padding: "12px",
-                margin: "12px 0",
-              }}
-            >
-              <h4>{verification.certificateName}</h4>
-
-              <p>
-                <strong>Skill:</strong>{" "}
-                {verification.skill?.name || "Unknown"}
-              </p>
-
-              <p>
-                <strong>Organization:</strong>{" "}
-                {verification.issuingOrganization}
-              </p>
-
-              <p>
-                <strong>Issue Date:</strong>{" "}
-                {new Date(
-                  verification.issueDate
-                ).toLocaleDateString()}
-              </p>
-
-              <p>
-                <strong>Status:</strong>{" "}
-                {verification.status.toUpperCase()}
-              </p>
-
-              <a
-                href={verification.certificateUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+        <div className="profile-verif-grid">
+          <form onSubmit={handleVerificationSubmit} className="profile-form">
+            <div className="profile-field">
+              <label htmlFor="verificationSkill" className="profile-label">
+                Skill
+              </label>
+              <select
+                id="verificationSkill"
+                name="skill"
+                className="profile-select"
+                value={verificationForm.skill}
+                onChange={handleVerificationChange}
+                required
               >
-                View Certificate
-              </a>
+                <option value="">Select a skill</option>
+                {availableSkills.map((skill) => (
+                  <option key={skill._id} value={skill._id}>
+                    {skill.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              {verification.rejectionReason && (
-                <p>
-                  <strong>Rejection Reason:</strong>{" "}
-                  {verification.rejectionReason}
-                </p>
-              )}
-            </article>
-          ))
-        )}
+            <div className="profile-field">
+              <label htmlFor="certificateName" className="profile-label">
+                Certificate Name
+              </label>
+              <input
+                id="certificateName"
+                name="certificateName"
+                className="profile-input"
+                value={verificationForm.certificateName}
+                onChange={handleVerificationChange}
+                required
+              />
+            </div>
+
+            <div className="profile-field">
+              <label htmlFor="issuingOrganization" className="profile-label">
+                Issuing Organization
+              </label>
+              <input
+                id="issuingOrganization"
+                name="issuingOrganization"
+                className="profile-input"
+                value={verificationForm.issuingOrganization}
+                onChange={handleVerificationChange}
+                required
+              />
+            </div>
+
+            <div className="profile-field">
+              <label htmlFor="certificateUrl" className="profile-label">
+                Certificate URL
+              </label>
+              <input
+                id="certificateUrl"
+                name="certificateUrl"
+                type="url"
+                className="profile-input"
+                value={verificationForm.certificateUrl}
+                onChange={handleVerificationChange}
+                required
+              />
+            </div>
+
+            <div className="profile-field">
+              <label htmlFor="issueDate" className="profile-label">
+                Issue Date
+              </label>
+              <input
+                id="issueDate"
+                name="issueDate"
+                type="date"
+                className="profile-input"
+                value={verificationForm.issueDate}
+                onChange={handleVerificationChange}
+                max={todayIso}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="profile-btn-primary"
+              disabled={submittingVerification}
+            >
+              {submittingVerification
+                ? "Submitting..."
+                : "Submit for Verification"}
+            </button>
+          </form>
+
+          <div>
+            <h3 className="profile-label" style={{ marginBottom: 12 }}>
+              My Verification Requests
+            </h3>
+            {verifications.length === 0 ? (
+              <p className="profile-empty-note">
+                No verification requests submitted yet.
+              </p>
+            ) : (
+              <div className="profile-verif-list">
+                {verifications.map((verification) => (
+                  <article
+                    key={verification._id}
+                    className="profile-verif-item"
+                  >
+                    <div className="profile-verif-item-head">
+                      <h4 className="profile-verif-name">
+                        {verification.certificateName}
+                      </h4>
+                      <span
+                        className={`profile-verif-status profile-verif-status--${verification.status}`}
+                      >
+                        {verification.status}
+                      </span>
+                    </div>
+                    <div className="profile-verif-meta">
+                      <strong>Skill:</strong>{" "}
+                      {verification.skill?.name || "Unknown"} ·{" "}
+                      <strong>Org:</strong> {verification.issuingOrganization} ·{" "}
+                      {new Date(verification.issueDate).toLocaleDateString()}
+                    </div>
+                    <a
+                      href={verification.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="profile-verif-link"
+                    >
+                      <span>View Certificate</span>
+                      <LuExternalLink size={13} />
+                    </a>
+                    {verification.rejectionReason && (
+                      <div className="profile-verif-meta">
+                        <strong>Rejection Reason:</strong>{" "}
+                        {verification.rejectionReason}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </section>
-
     </div>
   );
 }
