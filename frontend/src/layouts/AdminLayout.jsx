@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   LuArrowLeftRight,
@@ -8,6 +8,7 @@ import {
   LuMenu,
   LuShieldAlert,
   LuShieldCheck,
+  LuUser,
   LuUsers,
 } from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
@@ -60,9 +61,22 @@ const NAV_ITEMS = [
 
 function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+    function handleOutsideClick(e) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [profileMenuOpen]);
 
   const currentNav =
     NAV_ITEMS.find((item) => location.pathname.startsWith(item.to)) || NAV_ITEMS[0];
@@ -135,6 +149,50 @@ function AdminLayout() {
               <h1 className="admin-header-title">{currentNav.title}</h1>
               <p className="admin-header-subtitle">{currentNav.subtitle}</p>
             </div>
+          </div>
+
+          <div className="admin-header-right" ref={profileMenuRef}>
+            <button
+              type="button"
+              className="admin-profile-btn"
+              onClick={() => setProfileMenuOpen((open) => !open)}
+              aria-label="Admin profile menu"
+              aria-expanded={profileMenuOpen}
+              aria-haspopup="menu"
+              title={user?.name || "Admin User"}
+            >
+              <span className="admin-profile-avatar">
+                <LuUser size={16} />
+              </span>
+              <span className="admin-profile-name">
+                {user?.name || "Admin User"}
+              </span>
+            </button>
+
+            {profileMenuOpen && (
+              <div className="admin-profile-popover" role="menu">
+                <div className="admin-profile-popover-header">
+                  <div className="admin-profile-popover-name">
+                    {user?.name || "Admin User"}
+                  </div>
+                  <div className="admin-profile-popover-email">
+                    {user?.email || ""}
+                  </div>
+                  <span className="admin-profile-popover-role">
+                    {user?.role || "admin"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="admin-profile-popover-logout"
+                  onClick={handleLogout}
+                >
+                  <LuLogOut size={14} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            )}
           </div>
         </header>
 

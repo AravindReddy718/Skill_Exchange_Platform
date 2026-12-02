@@ -9,6 +9,32 @@ const createHttpError = (statusCode, message) => {
   return error;
 };
 
+const USER_REPORT_SELECT = "name username email isSuspended";
+
+/**
+ * Resolve the reported user ID from a Report document when `reportedUser` is null.
+ */
+const resolveTargetUserId = async (report) => {
+  if (report.reportedUser) return report.reportedUser;
+  if (!report.targetId) return null;
+
+  if (report.targetType === "user") {
+    return report.targetId;
+  }
+  if (report.targetType === "post") {
+    const post = await Post.findById(report.targetId).select("author").lean();
+    return post?.author || null;
+  }
+  if (report.targetType === "comment") {
+    const post = await Post.findOne(
+      { "comments._id": report.targetId },
+      { "comments.$": 1 }
+    ).lean();
+    return post?.comments?.[0]?.user || null;
+  }
+  return null;
+};
+
 /**
  * List reports for moderation with optional status/targetType filters and pagination.
  */
@@ -28,13 +54,72 @@ export const getReports = async ({ status, targetType, page = 1, limit = 20 }) =
   const [items, total] = await Promise.all([
     Report.find(filter)
       .populate("reporter", "name username email")
-      .populate("reportedUser", "name username email isSuspended")
+      .populate("reportedUser", USER_REPORT_SELECT)
       .populate("reviewedBy", "name username")
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(safeLimit),
+      .limit(safeLimit)
+      .lean(),
     Report.countDocuments(filter),
   ]);
+
+  const missingUserReports = items.filter(
+    (item) => !item.reportedUser && item.targetId
+  );
+
+  if (missingUserReports.length > 0) {
+    const userTargetIds = missingUserReports
+      .filter((r) => r.targetType === "user")
+      .map((r) => r.targetId);
+    const postTargetIds = missingUserReports
+      .filter((r) => r.targetType === "post")
+      .map((r) => r.targetId);
+    const commentTargetIds = missingUserReports
+      .filter((r) => r.targetType === "comment")
+      .map((r) => r.targetId);
+
+    const [directUsers, posts, commentPosts] = await Promise.all([
+      userTargetIds.length
+        ? User.find({ _id: { $in: userTargetIds } })
+            .select(USER_REPORT_SELECT)
+            .lean()
+        : [],
+      postTargetIds.length
+        ? Post.find({ _id: { $in: postTargetIds } })
+            .populate("author", USER_REPORT_SELECT)
+            .select("author")
+            .lean()
+        : [],
+      commentTargetIds.length
+        ? Post.find({ "comments._id": { $in: commentTargetIds } })
+            .populate("comments.user", USER_REPORT_SELECT)
+            .select("comments._id comments.user")
+            .lean()
+        : [],
+    ]);
+
+    const userById = new Map(directUsers.map((u) => [String(u._id), u]));
+    const postAuthorById = new Map(
+      posts.map((p) => [String(p._id), p.author || null])
+    );
+    const commentAuthorById = new Map();
+    for (const post of commentPosts) {
+      for (const comment of post.comments || []) {
+        commentAuthorById.set(String(comment._id), comment.user || null);
+      }
+    }
+
+    for (const item of missingUserReports) {
+      const targetKey = String(item.targetId);
+      if (item.targetType === "user") {
+        item.reportedUser = userById.get(targetKey) || null;
+      } else if (item.targetType === "post") {
+        item.reportedUser = postAuthorById.get(targetKey) || null;
+      } else if (item.targetType === "comment") {
+        item.reportedUser = commentAuthorById.get(targetKey) || null;
+      }
+    }
+  }
 
   return {
     items,
@@ -95,9 +180,7 @@ export const resolveReportAction = async ({
     }
     report.status = "resolved";
   } else if (action === "suspend_user") {
-    const targetUserId =
-      report.reportedUser ||
-      (report.targetType === "user" ? report.targetId : null);
+    const targetUserId = await resolveTargetUserId(report);
 
     if (!targetUserId) {
       throw createHttpError(400, "No reported user associated with this report.");

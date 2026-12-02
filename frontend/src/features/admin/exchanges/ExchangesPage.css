@@ -1,0 +1,350 @@
+.exchanges-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.exchanges-hero-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.exchanges-hero-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+
+.exchanges-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exchanges-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.exchanges-total-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--accent-mint-soft);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.exchanges-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.exchanges-view-switch {
+  display: inline-flex;
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 4px;
+}
+
+.exchanges-view-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.exchanges-view-btn.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.exchanges-filter-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exchanges-status-tabs {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.exchanges-status-tab {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.exchanges-status-tab:hover {
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.exchanges-status-tab.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.exchanges-filter-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exchanges-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.exchanges-search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.exchanges-search-input {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px 7px 32px;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  min-width: 210px;
+}
+
+.exchanges-search-input:focus {
+  background: var(--bg-surface);
+  border-color: var(--accent-primary);
+  outline: none;
+}
+
+.exchanges-refresh-btn {
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.exchanges-refresh-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-mint-soft);
+  transform: translateY(-1px);
+}
+
+.exchanges-table-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.exchanges-table-scroll {
+  overflow-x: auto;
+}
+
+.exchanges-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.exchanges-table th {
+  background: var(--bg-page);
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.exchanges-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.exchanges-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.exchanges-table tbody tr:hover {
+  background: #fafbfc;
+}
+
+.exchanges-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ex-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ex-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--accent-mint-soft);
+  color: var(--accent-primary);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ex-avatar--alt {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.ex-user-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  display: block;
+}
+
+.ex-user-handle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ex-swap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.ex-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.ex-status-pill--accepted,
+.ex-status-pill--completed {
+  background: var(--accent-mint-soft);
+  color: var(--accent-primary);
+}
+
+.ex-status-pill--pending,
+.ex-status-pill--scheduled {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.ex-status-pill--cancelled,
+.ex-status-pill--rejected {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.ex-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #fecaca;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ex-cancel-btn:hover:not(:disabled) {
+  background: var(--danger);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.exchanges-info-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--bg-page);
+  border-top: 1px solid var(--border-color);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.exchanges-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  gap: 10px;
+}

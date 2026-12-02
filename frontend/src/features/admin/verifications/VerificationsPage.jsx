@@ -3,6 +3,7 @@ import {
   LuAward,
   LuClock,
   LuDownload,
+  LuExternalLink,
   LuLayers,
   LuRefreshCw,
   LuShieldCheck,
@@ -537,16 +538,27 @@ function VerificationsPage() {
                       <span className="verif-applicant-name">Submitted Document</span>
                       <span className="verif-applicant-sub">External credential URL</span>
                     </div>
-                    <a
-                      href={selected.certificateUrl}
-                      download={selected.certificateName || "certificate"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="verif-doc-link"
-                    >
-                      <LuDownload size={13} style={{ marginRight: 4, verticalAlign: "-2px" }} />
-                      Download
-                    </a>
+                    <div className="verif-doc-footer-actions">
+                      <a
+                        href={selected.certificateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="verif-doc-link"
+                      >
+                        <LuExternalLink size={13} style={{ marginRight: 4, verticalAlign: "-2px" }} />
+                        View
+                      </a>
+                      <a
+                        href={selected.certificateUrl}
+                        download={selected.certificateName || "certificate"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="verif-doc-link"
+                      >
+                        <LuDownload size={13} style={{ marginRight: 4, verticalAlign: "-2px" }} />
+                        Download
+                      </a>
+                    </div>
                   </div>
                 </div>
 
@@ -703,11 +715,21 @@ function VerificationsPage() {
             </div>
 
             <div className="verif-doc-preview-box">
-              {/\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(previewDoc.certificateUrl || "") ? (
+              {/^(data:image\/)|(\.(png|jpe?g|webp|gif|svg)(\?.*)?$)/i.test(
+                previewDoc.certificateUrl || ""
+              ) ? (
                 <img
                   src={previewDoc.certificateUrl}
                   alt={previewDoc.certificateName}
                   className="verif-doc-preview-img"
+                />
+              ) : /^(data:application\/pdf)|(\.pdf(\?.*)?$)/i.test(
+                  previewDoc.certificateUrl || ""
+                ) ? (
+                <iframe
+                  src={previewDoc.certificateUrl}
+                  title={previewDoc.certificateName || "Certificate PDF"}
+                  className="verif-doc-preview-frame"
                 />
               ) : (
                 <>
@@ -741,6 +763,15 @@ function VerificationsPage() {
                 >
                   Close
                 </button>
+                <a
+                  href={previewDoc.certificateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="verif-doc-link"
+                >
+                  <LuExternalLink size={14} style={{ marginRight: 6, verticalAlign: "-2px" }} />
+                  Open / View
+                </a>
                 <a
                   href={previewDoc.certificateUrl}
                   download={previewDoc.certificateName || "certificate"}
