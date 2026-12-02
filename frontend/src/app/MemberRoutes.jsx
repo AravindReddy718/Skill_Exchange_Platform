@@ -1,6 +1,6 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
+import MemberLayout from "../layouts/MemberLayout";
 
 import ProfilePage from "../features/member/profile/ProfilePage";
 import DiscoveryPage from "../features/member/discovery/DiscoveryPage";
@@ -13,64 +13,20 @@ function MemberRoutes() {
   return (
     <Routes>
       <Route
-        path="/"
-        element={<Navigate to="/member/profile" replace />}
-      />
-
-      <Route
-        path="/profile"
         element={
           <ProtectedRoute allowedRoles={["member"]}>
-            <ProfilePage />
+            <MemberLayout />
           </ProtectedRoute>
         }
-      />
-
-      <Route
-        path="/discovery"
-        element={
-          <ProtectedRoute allowedRoles={["member"]}>
-            <DiscoveryPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/exchanges"
-        element={
-          <ProtectedRoute allowedRoles={["member"]}>
-            <ExchangesPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/community"
-        element={
-          <ProtectedRoute allowedRoles={["member"]}>
-            <CommunityPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/chat"
-        element={
-          <ProtectedRoute allowedRoles={["member"]}>
-            <ChatPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/calendar"
-        element={
-          <ProtectedRoute allowedRoles={["member"]}>
-            <CalendarPage />
-          </ProtectedRoute>
-        }
-      />
-
+      >
+        <Route path="/" element={<Navigate to="/member/profile" replace />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/discovery" element={<DiscoveryPage />} />
+        <Route path="/exchanges" element={<ExchangesPage />} />
+        <Route path="/community" element={<CommunityPage />} />
+        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+      </Route>
     </Routes>
   );
 }

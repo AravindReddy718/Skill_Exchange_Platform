@@ -1,6 +1,7 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
 
+import LandingPage from "../pages/LandingPage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 
@@ -10,7 +11,8 @@ import AdminRoutes from "./AdminRoutes";
 function AppRouter() {
   return (
     <Routes>
-      {/* Public authentication routes */}
+      {/* Public landing & authentication routes */}
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
@@ -20,11 +22,8 @@ function AppRouter() {
       {/* Admin routes */}
       <Route path="/admin/*" element={<AdminRoutes />} />
 
-      {/* Default route */}
-      <Route path="/" element={<Navigate to="/login" replace />} />
-
       {/* Unknown routes */}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
