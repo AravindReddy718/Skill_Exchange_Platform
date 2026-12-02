@@ -370,6 +370,15 @@
   cursor: not-allowed;
 }
 
+.disc-request-btn--sent,
+.disc-request-btn--sent:disabled {
+  background: var(--accent-mint-soft);
+  color: var(--accent-primary);
+  border: 1px solid #99f6e4;
+  opacity: 1;
+  cursor: default;
+}
+
 .disc-reciprocal-note {
   margin: 0;
   font-size: 12.5px;

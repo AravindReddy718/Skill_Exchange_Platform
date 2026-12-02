@@ -1,13 +1,35 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  LuArrowLeftRight,
+  LuCalendar,
+  LuSearch,
+  LuSend,
+} from "react-icons/lu";
 import { io } from "socket.io-client";
 import api from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
+import "./ChatPage.css";
 
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:5001/api";
 
 const SOCKET_URL = API_URL.replace(/\/api\/?$/, "");
+
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] || "M").slice(0, 2).toUpperCase();
+}
+
+function formatMessageTime(dateValue) {
+  if (!dateValue) return "";
+  const d = new Date(dateValue);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
 
 function ChatPage() {
   const { user } = useAuth();
@@ -16,6 +38,7 @@ function ChatPage() {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [messageInput, setMessageInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [loadingConversations, setLoadingConversations] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
@@ -25,64 +48,70 @@ function ChatPage() {
 
   const socketRef = useRef(null);
   const selectedConversationRef = useRef(null);
+  const messagesEndRef = useRef(null);
 
-  // Keep the selected conversation available to socket callbacks.
   useEffect(() => {
     selectedConversationRef.current = selectedConversation?._id || null;
   }, [selectedConversation?._id]);
 
-  // Fetch conversations.
   useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
+  useEffect(() => {
+    let cancelled = false;
+
     const fetchConversations = async () => {
       try {
         setError("");
-
         const response = await api.get("/member/chat");
-        const data = response.data.conversations || [];
+        if (cancelled) return;
 
+        const data = response.data.conversations || [];
         setConversations(data);
 
         if (data.length > 0) {
           setSelectedConversation(data[0]);
         }
       } catch (err) {
-        setError(
-          err.response?.data?.message || "Failed to load conversations"
-        );
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message || "Failed to load conversations"
+          );
+        }
       } finally {
-        setLoadingConversations(false);
+        if (!cancelled) {
+          setLoadingConversations(false);
+        }
       }
     };
 
     fetchConversations();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Fetch conversation history.
   const fetchMessages = async (conversationId) => {
     try {
       setLoadingMessages(true);
       setError("");
 
       const response = await api.get(`/member/chat/${conversationId}`);
-
       if (selectedConversationRef.current === conversationId) {
         setMessages(response.data.conversation.messages || []);
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to load messages"
-      );
+      setError(err.response?.data?.message || "Failed to load messages");
       setMessages([]);
     } finally {
       setLoadingMessages(false);
     }
   };
 
-  // Establish authenticated Socket.IO connection.
   useEffect(() => {
     const token = localStorage.getItem("token");
-
-    if (!token || !user?._id) return;
+    if (!token || !user?._id) return undefined;
 
     const socket = io(SOCKET_URL, {
       auth: { token },
@@ -93,7 +122,6 @@ function ChatPage() {
 
     socket.on("connect", () => {
       setConnected(true);
-
       const conversationId = selectedConversationRef.current;
 
       if (conversationId) {
@@ -102,8 +130,6 @@ function ChatPage() {
             setError(result?.message || "Unable to join conversation");
             return;
           }
-
-          // Recover messages that may have arrived while disconnected.
           fetchMessages(conversationId);
         });
       }
@@ -125,7 +151,6 @@ function ChatPage() {
         const alreadyExists = current.some(
           (item) => String(item._id) === String(message._id)
         );
-
         return alreadyExists ? current : [...current, message];
       });
 
@@ -147,37 +172,71 @@ function ChatPage() {
     };
   }, [user?._id]);
 
-  // Load history and join the selected room.
   useEffect(() => {
     const conversationId = selectedConversation?._id;
+    let cancelled = false;
 
-    if (!conversationId) {
-      setMessages([]);
-      return;
-    }
+    async function loadSelectedMessages() {
+      if (!conversationId) {
+        setMessages([]);
+        return;
+      }
 
-    setMessages([]);
-    fetchMessages(conversationId);
-
-    const socket = socketRef.current;
-
-    if (socket?.connected) {
-      socket.emit("join_conversation", conversationId, (result) => {
-        if (!result?.success) {
-          setError(result?.message || "Unable to join conversation");
+      try {
+        setLoadingMessages(true);
+        setError("");
+        const response = await api.get(`/member/chat/${conversationId}`);
+        if (!cancelled && selectedConversationRef.current === conversationId) {
+          setMessages(response.data.conversation.messages || []);
         }
-      });
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.response?.data?.message || "Failed to load messages");
+          setMessages([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingMessages(false);
+        }
+      }
+
+      const socket = socketRef.current;
+      if (socket?.connected) {
+        socket.emit("join_conversation", conversationId, (result) => {
+          if (!result?.success) {
+            setError(result?.message || "Unable to join conversation");
+          }
+        });
+      }
     }
+
+    loadSelectedMessages();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedConversation?._id]);
 
-  // Find the other participant.
-  const getOtherParticipant = (conversation) => {
-    return conversation.participants?.find(
+  const getOtherParticipant = (conversation) =>
+    conversation.participants?.find(
       (participant) => String(participant._id) !== String(user?._id)
     );
-  };
 
-  // Send a real-time message.
+  const filteredConversations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return conversations;
+    return conversations.filter((conv) => {
+      const other = conv.participants?.find(
+        (p) => String(p._id) !== String(user?._id)
+      );
+      const last = conv.messages?.[conv.messages.length - 1]?.content || "";
+      return (
+        (other?.name || "").toLowerCase().includes(q) ||
+        (other?.username || "").toLowerCase().includes(q) ||
+        last.toLowerCase().includes(q)
+      );
+    });
+  }, [conversations, searchQuery, user?._id]);
+
   const handleSendMessage = (e) => {
     e.preventDefault();
 
@@ -216,10 +275,7 @@ function ChatPage() {
           const alreadyExists = current.some(
             (item) => String(item._id) === String(savedMessage._id)
           );
-
-          return alreadyExists
-            ? current
-            : [...current, savedMessage];
+          return alreadyExists ? current : [...current, savedMessage];
         });
 
         setConversations((current) =>
@@ -242,81 +298,157 @@ function ChatPage() {
   };
 
   if (loadingConversations) {
-    return <p>Loading conversations...</p>;
+    return (
+      <div className="chat-page">
+        <div className="chat-empty-state">Loading conversations...</div>
+      </div>
+    );
   }
 
+  const activeOther = selectedConversation
+    ? getOtherParticipant(selectedConversation)
+    : null;
+
   return (
-    <div>
-      <h1>Messages</h1>
+    <div className="chat-page">
+      <div className="chat-topbar">
+        <div className="chat-breadcrumb">
+          <LuArrowLeftRight size={14} />
+          <span>Exchanges</span>
+          <span>/</span>
+          <strong>Direct Dialogue</strong>
+        </div>
 
-      <p>
-        Status: {connected ? "Connected" : "Disconnected"}
-      </p>
+        <span className="chat-sync-status">
+          <span
+            className={`chat-sync-dot ${
+              connected ? "chat-sync-dot--online" : ""
+            }`}
+          />
+          {connected ? "WebSocket Synced" : "Disconnected"}
+        </span>
+      </div>
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div role="alert" className="chat-alert">
+          {error}
+        </div>
+      )}
 
       {conversations.length === 0 ? (
-        <p>
-          No conversations available. Conversations are created
-          when an exchange request is accepted.
-        </p>
+        <div className="chat-empty-state">
+          No conversations available. Conversations are created when an exchange
+          request is accepted.
+        </div>
       ) : (
-        <div style={{ display: "flex", gap: "24px" }}>
-          <section style={{ width: "30%" }}>
-            <h2>Conversations</h2>
-
-            {conversations.map((conversation) => {
-              const otherUser = getOtherParticipant(conversation);
-              const lastMessage =
-                conversation.messages?.[
-                  conversation.messages.length - 1
-                ];
-
-              return (
-                <button
-                  key={conversation._id}
-                  type="button"
-                  onClick={() => setSelectedConversation(conversation)}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    padding: "12px",
-                    marginBottom: "8px",
-                    textAlign: "left",
-                    background:
-                      selectedConversation?._id === conversation._id
-                        ? "#e5e7eb"
-                        : "white",
-                  }}
+        <div className="chat-shell">
+          {/* Left Conversations Sidebar */}
+          <aside className="chat-sidebar" aria-label="Conversations">
+            <div className="chat-sidebar-head">
+              <div className="chat-sidebar-title-row">
+                <span className="chat-sidebar-title">
+                  Messages
+                  <span className="chat-count-badge">
+                    {conversations.length}
+                  </span>
+                </span>
+                <span
+                  className={`chat-conn-pill ${
+                    connected ? "chat-conn-pill--online" : ""
+                  }`}
                 >
-                  <strong>{otherUser?.name || "Unknown member"}</strong>
-                  <p>{lastMessage?.content || "No messages yet"}</p>
-                </button>
-              );
-            })}
-          </section>
+                  {connected ? "Connected" : "Offline"}
+                </span>
+              </div>
 
-          <section style={{ flex: 1 }}>
+              <div className="chat-search-wrap">
+                <LuSearch size={14} className="chat-search-icon" />
+                <input
+                  type="search"
+                  className="chat-search-input"
+                  placeholder="Search conversations..."
+                  aria-label="Search conversations"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="chat-conv-list">
+              {filteredConversations.length === 0 ? (
+                <div className="chat-empty-thread" style={{ padding: 20 }}>
+                  No matching conversations.
+                </div>
+              ) : (
+                filteredConversations.map((conversation) => {
+                  const otherUser = getOtherParticipant(conversation);
+                  const lastMessage =
+                    conversation.messages?.[conversation.messages.length - 1];
+                  const isActive =
+                    selectedConversation?._id === conversation._id;
+
+                  return (
+                    <button
+                      key={conversation._id}
+                      type="button"
+                      className={`chat-conv-item ${isActive ? "active" : ""}`}
+                      onClick={() => setSelectedConversation(conversation)}
+                    >
+                      <span className="chat-avatar">
+                        {getInitials(otherUser?.name)}
+                      </span>
+                      <div className="chat-conv-body">
+                        <div className="chat-conv-top">
+                          <span className="chat-conv-name">
+                            {otherUser?.name || "Unknown member"}
+                          </span>
+                          <span className="chat-conv-time">
+                            {formatMessageTime(lastMessage?.createdAt)}
+                          </span>
+                        </div>
+                        <p className="chat-conv-preview">
+                          {lastMessage?.content || "No messages yet"}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </aside>
+
+          {/* Right Message Thread */}
+          <section className="chat-thread" aria-label="Message thread">
             {selectedConversation && (
               <>
-                <h2>
-                  Chat with{" "}
-                  {getOtherParticipant(selectedConversation)?.name ||
-                    "Member"}
-                </h2>
+                <div className="chat-thread-head">
+                  <div className="chat-thread-peer">
+                    <span className="chat-avatar chat-avatar--teal">
+                      {getInitials(activeOther?.name)}
+                    </span>
+                    <div>
+                      <h2 className="chat-thread-name">
+                        {activeOther?.name || "Member"}
+                      </h2>
+                      <span className="chat-thread-handle">
+                        @{activeOther?.username || "member"}
+                      </span>
+                    </div>
+                  </div>
 
-                <div
-                  style={{
-                    height: "400px",
-                    overflowY: "auto",
-                    border: "1px solid #ccc",
-                    padding: "12px",
-                  }}
-                >
+                  <Link to="/member/calendar" className="chat-schedule-link">
+                    <LuCalendar size={14} />
+                    <span>Schedule Session</span>
+                  </Link>
+                </div>
+
+                <div className="chat-messages-scroll">
                   {loadingMessages ? (
-                    <p>Loading messages...</p>
+                    <p className="chat-empty-thread">Loading messages...</p>
                   ) : messages.length === 0 ? (
-                    <p>No messages yet. Start the conversation!</p>
+                    <p className="chat-empty-thread">
+                      No messages yet. Start the conversation!
+                    </p>
                   ) : (
                     messages.map((message) => {
                       const isOwnMessage =
@@ -325,33 +457,37 @@ function ChatPage() {
                       return (
                         <div
                           key={message._id}
-                          style={{
-                            marginBottom: "16px",
-                            textAlign: isOwnMessage ? "right" : "left",
-                          }}
+                          className={`chat-msg-row ${
+                            isOwnMessage ? "chat-msg-row--own" : ""
+                          }`}
                         >
-                          <strong>
-                            {isOwnMessage
-                              ? "You"
-                              : message.sender?.name || "Member"}
-                          </strong>
+                          {!isOwnMessage && (
+                            <span
+                              className="chat-avatar chat-avatar--teal"
+                              style={{ width: 30, height: 30, fontSize: 11 }}
+                            >
+                              {getInitials(message.sender?.name)}
+                            </span>
+                          )}
 
-                          <p>{message.content}</p>
-
-                          <small>
-                            {message.createdAt
-                              ? new Date(message.createdAt).toLocaleString()
-                              : ""}
-                          </small>
+                          <div className="chat-msg-bubble">
+                            <p className="chat-msg-text">{message.content}</p>
+                            <div className="chat-msg-meta">
+                              {formatMessageTime(message.createdAt)}
+                              {isOwnMessage ? " · Delivered" : ""}
+                            </div>
+                          </div>
                         </div>
                       );
                     })
                   )}
+                  <div ref={messagesEndRef} />
                 </div>
 
-                <form onSubmit={handleSendMessage}>
+                <form onSubmit={handleSendMessage} className="chat-composer">
                   <input
                     type="text"
+                    className="chat-composer-input"
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     placeholder="Type your message..."
@@ -362,6 +498,7 @@ function ChatPage() {
 
                   <button
                     type="submit"
+                    className="chat-send-btn"
                     disabled={
                       sending ||
                       loadingMessages ||
@@ -369,7 +506,8 @@ function ChatPage() {
                       !messageInput.trim()
                     }
                   >
-                    {sending ? "Sending..." : "Send"}
+                    <span>{sending ? "Sending..." : "Send"}</span>
+                    <LuSend size={14} />
                   </button>
                 </form>
               </>
