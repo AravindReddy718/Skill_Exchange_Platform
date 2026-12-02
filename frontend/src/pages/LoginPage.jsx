@@ -1,20 +1,28 @@
-
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LuArrowRight, LuEye, LuEyeOff, LuLock } from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
+import signupHeroImg from "../assets/signup-hero.png";
+import "./AuthPage.css";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [infoNote, setInfoNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const successMessage = location.state?.message || "";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setInfoNote("");
     setSubmitting(true);
 
     try {
@@ -33,43 +41,197 @@ function LoginPage() {
   };
 
   return (
-    <div>
-      <h1>Skill Exchange</h1>
-      <h2>Login</h2>
+    <div className="auth-split-page">
+      {/* Left Brand Showcase */}
+      <aside className="auth-brand-panel">
+        <Link to="/" className="auth-brand-logo">
+          <span className="auth-brand-mark">S</span>
+          <span>SkillSwap</span>
+        </Link>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+        <div className="auth-brand-copy">
+          <h1 className="auth-brand-title">
+            Swap skills.
+            <br />
+            Grow together.
+          </h1>
+          <p className="auth-brand-subtitle">
+            Teach what you know, learn what you love. Join a community where
+            every skill is currency.
+          </p>
+        </div>
+
+        <div className="auth-brand-illustration">
+          <img
+            src={signupHeroImg}
+            alt="Two people exchanging coding and music skills"
+            className="auth-brand-illustration-img"
           />
         </div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+        <div className="auth-brand-pills">
+          <span className="auth-swap-chip">
+            <span className="auth-swap-dot" />
+            Teach Python → Learn Guitar
+          </span>
+          <span className="auth-swap-chip auth-swap-chip--amber">
+            <span className="auth-swap-dot" />
+            Teach Design → Learn Spanish
+          </span>
+          <span className="auth-swap-chip">
+            <span className="auth-swap-dot" />
+            Teach Cooking → Learn Photography
+          </span>
         </div>
+      </aside>
 
-        {error && <p role="alert">{error}</p>}
+      {/* Right Sign-In Card */}
+      <main className="auth-form-panel">
+        <div className="auth-card">
+          <div className="auth-eyebrow">
+            <span className="auth-eyebrow-badge">
+              <LuLock size={11} />
+            </span>
+            Portal Access
+          </div>
+          <h2 className="auth-card-title">Login</h2>
+          <p className="auth-card-subtitle">
+            Welcome back to SkillSwap. Sign in to continue.
+          </p>
 
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Logging in..." : "Login"}
-        </button>
-      </form>
+          {successMessage && (
+            <p role="status" className="auth-success">
+              {successMessage}
+            </p>
+          )}
+          {infoNote && (
+            <p role="status" className="auth-success">
+              {infoNote}
+            </p>
+          )}
 
-      <p>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-field">
+              <div className="auth-label-row">
+                <label htmlFor="email" className="auth-label">
+                  Email
+                </label>
+                <span className="auth-label-hint">Work or personal</span>
+              </div>
+              <input
+                id="email"
+                type="email"
+                className="auth-input"
+                placeholder="alex@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <div className="auth-label-row">
+                <label htmlFor="password" className="auth-label">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  className="auth-forgot-btn"
+                  onClick={() =>
+                    setInfoNote(
+                      "Password reset is not enabled yet. Please contact an administrator if you are locked out."
+                    )
+                  }
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="auth-input-wrap">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  className="auth-input auth-input--with-icon"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <LuEyeOff size={16} /> : <LuEye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <label className="auth-remember-row">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+              <span>Remember me for 30 days</span>
+            </label>
+
+            {error && (
+              <p role="alert" className="auth-error">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="auth-submit-btn"
+              disabled={submitting}
+            >
+              <span>{submitting ? "Logging in..." : "Login"}</span>
+              <LuArrowRight size={16} />
+            </button>
+          </form>
+
+          <div className="auth-divider">OR</div>
+
+          <button
+            type="button"
+            className="auth-google-btn"
+            onClick={() =>
+              setError(
+                "Google Sign-In is not configured yet. Please sign in with your email and password."
+              )
+            }
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.81Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.96-1.07 7.95-2.92l-3.87-3c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.25 14.26A7.2 7.2 0 0 1 4.87 12c0-.79.14-1.55.38-2.26v-3.1H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.36l4-3.1Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.25 6.64l4 3.1C6.2 6.89 8.86 4.77 12 4.77Z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <p className="auth-footer-text">
+            Don&apos;t have an account?{" "}
+            <Link to="/register" className="auth-footer-link">
+              Register
+            </Link>
+          </p>
+        </div>
+      </main>
     </div>
   );
 }
