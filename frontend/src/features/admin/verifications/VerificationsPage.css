@@ -26,7 +26,7 @@
 .verif-kpi-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: #cbd5e1;
+  border-color: var(--text-muted);
 }
 
 .verif-kpi-label {
@@ -213,6 +213,7 @@
 }
 
 .verif-table-card {
+  min-width: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -255,7 +256,7 @@
 }
 
 .verif-table tbody tr:hover {
-  background-color: #fafbfc;
+  background-color: var(--bg-elevated);
 }
 
 .verif-table tbody tr.selected {
@@ -792,8 +793,38 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .verif-kpi-row {
     grid-template-columns: 1fr;
+  }
+
+  .verif-toolbar-right {
+    width: 100%;
+  }
+
+  .verif-filter-input {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .verif-cat-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .verif-doc-preview-frame {
+    height: 260px;
+  }
+
+  .verif-doc-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .verif-doc-footer-actions {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }

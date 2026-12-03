@@ -12,6 +12,7 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "../components/ThemeToggle";
 import "./AdminLayout.css";
 
 const NAV_ITEMS = [
@@ -152,11 +153,13 @@ function AdminLayout() {
           </div>
 
           <div className="admin-header-right" ref={profileMenuRef}>
+            <ThemeToggle />
+
             <button
               type="button"
               className="admin-profile-btn"
               onClick={() => setProfileMenuOpen((open) => !open)}
-              aria-label="Admin profile menu"
+              aria-label={`${user?.name || "Admin User"} — Admin profile menu`}
               aria-expanded={profileMenuOpen}
               aria-haspopup="menu"
               title={user?.name || "Admin User"}

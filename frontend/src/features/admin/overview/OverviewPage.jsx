@@ -14,17 +14,24 @@ import {
   fetchAdminReports,
   fetchAdminVerifications,
 } from "../../../services/adminApi";
+import { useTheme } from "../../../context/ThemeContext";
 import "./OverviewPage.css";
 
-const tooltipStyle = {
-  backgroundColor: "#ffffff",
-  border: "1px solid #e2e8f0",
-  borderRadius: "10px",
-  fontSize: "13px",
-  boxShadow: "0 8px 24px -4px rgba(15, 23, 42, 0.08)",
-};
-
 function OverviewPage() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const gridStroke = isDark ? "#243045" : "#e2e8f0";
+  const mutedTick = isDark ? "#94a3b8" : "#64748b";
+  const primaryTick = isDark ? "#f1f5f9" : "#0f172a";
+  const chartTooltipStyle = {
+    backgroundColor: isDark ? "#111827" : "#ffffff",
+    border: `1px solid ${gridStroke}`,
+    borderRadius: "10px",
+    fontSize: "13px",
+    color: primaryTick,
+    boxShadow: "0 8px 24px -4px rgba(15, 23, 42, 0.18)",
+  };
+
   const [data, setData] = useState(null);
   const [months, setMonths] = useState(6);
   const [pendingVerifications, setPendingVerifications] = useState([]);
@@ -193,20 +200,20 @@ function OverviewPage() {
           <div className="recharts-box">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activityTimeline} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fill: "#64748b", fontSize: 12 }}
-                  axisLine={{ stroke: "#e2e8f0" }}
+                  tick={{ fill: mutedTick, fontSize: 12 }}
+                  axisLine={{ stroke: gridStroke }}
                   tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fill: "#64748b", fontSize: 12 }}
+                  tick={{ fill: mutedTick, fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(13, 148, 136, 0.06)" }} />
+                <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: "rgba(13, 148, 136, 0.08)" }} />
                 <Bar
                   dataKey="exchanges"
                   name="Exchanges"
@@ -241,11 +248,11 @@ function OverviewPage() {
                   layout="vertical"
                   margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
                   <XAxis
                     type="number"
                     allowDecimals={false}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
+                    tick={{ fill: mutedTick, fontSize: 12 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -253,11 +260,11 @@ function OverviewPage() {
                     type="category"
                     dataKey="name"
                     width={105}
-                    tick={{ fill: "#0f172a", fontSize: 12, fontWeight: 600 }}
+                    tick={{ fill: primaryTick, fontSize: 12, fontWeight: 600 }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(13, 148, 136, 0.06)" }} />
+                  <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: "rgba(13, 148, 136, 0.08)" }} />
                   <Bar
                     dataKey="count"
                     name="Members"

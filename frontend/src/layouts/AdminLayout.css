@@ -203,7 +203,7 @@
 
 .admin-profile-btn:hover {
   background: var(--bg-subtle);
-  border-color: #cbd5e1;
+  border-color: var(--text-muted);
 }
 
 .admin-profile-btn:focus-visible {
@@ -343,13 +343,13 @@
 .admin-alert--error {
   background: var(--danger-soft);
   color: var(--danger);
-  border: 1px solid #fecaca;
+  border: 1px solid rgba(220, 38, 38, 0.35);
 }
 
 .admin-alert--success {
   background: var(--accent-mint-soft);
   color: var(--accent-primary);
-  border: 1px solid #99f6e4;
+  border: 1px solid rgba(13, 148, 136, 0.35);
 }
 
 .admin-modal-backdrop {
@@ -423,10 +423,29 @@
   }
 
   .admin-header {
-    padding: 0 16px;
+    height: 60px;
+    padding: 0 14px;
   }
 
   .admin-content {
-    padding: 20px 16px;
+    padding: 18px 14px 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header-title {
+    font-size: 16px;
+  }
+
+  .admin-header-right {
+    gap: 8px;
+  }
+
+  .admin-profile-trigger {
+    padding: 5px 8px;
+  }
+
+  .admin-profile-name {
+    display: none;
   }
 }

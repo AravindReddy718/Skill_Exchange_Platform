@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LuArrowRight, LuEye, LuEyeOff } from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "../components/ThemeToggle";
 import signupHeroImg from "../assets/signup-hero.png";
 import "./AuthPage.css";
 
@@ -109,6 +110,9 @@ function RegisterPage() {
 
       {/* Right Sign-Up Card */}
       <main className="auth-form-panel">
+        <div className="auth-theme-corner">
+          <ThemeToggle />
+        </div>
         <div className="auth-card">
           <div className="auth-eyebrow">
             <span className="auth-eyebrow-dot" />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  LuArrowLeft,
   LuArrowLeftRight,
   LuCalendar,
   LuSearch,
@@ -39,6 +40,7 @@ function ChatPage() {
   const [messages, setMessages] = useState([]);
   const [messageInput, setMessageInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [mobileView, setMobileView] = useState("list");
 
   const [loadingConversations, setLoadingConversations] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
@@ -341,7 +343,13 @@ function ChatPage() {
           request is accepted.
         </div>
       ) : (
-        <div className="chat-shell">
+        <div
+          className={`chat-shell ${
+            mobileView === "thread"
+              ? "chat-shell--mobile-thread"
+              : "chat-shell--mobile-list"
+          }`}
+        >
           {/* Left Conversations Sidebar */}
           <aside className="chat-sidebar" aria-label="Conversations">
             <div className="chat-sidebar-head">
@@ -392,7 +400,10 @@ function ChatPage() {
                       key={conversation._id}
                       type="button"
                       className={`chat-conv-item ${isActive ? "active" : ""}`}
-                      onClick={() => setSelectedConversation(conversation)}
+                      onClick={() => {
+                        setSelectedConversation(conversation);
+                        setMobileView("thread");
+                      }}
                     >
                       <span className="chat-avatar">
                         {otherUser?.profilePicture ? (
@@ -430,6 +441,15 @@ function ChatPage() {
               <>
                 <div className="chat-thread-head">
                   <div className="chat-thread-peer">
+                    <button
+                      type="button"
+                      className="chat-back-btn"
+                      onClick={() => setMobileView("list")}
+                      aria-label="Back to conversations"
+                    >
+                      <LuArrowLeft size={16} />
+                      <span>Chats</span>
+                    </button>
                     <span className="chat-avatar chat-avatar--teal">
                       {activeOther?.profilePicture ? (
                         <img
@@ -440,7 +460,7 @@ function ChatPage() {
                         getInitials(activeOther?.name)
                       )}
                     </span>
-                    <div>
+                    <div className="chat-thread-peer-meta">
                       <h2 className="chat-thread-name">
                         {activeOther?.name || "Member"}
                       </h2>
