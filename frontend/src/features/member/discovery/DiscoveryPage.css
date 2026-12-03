@@ -34,7 +34,7 @@
 
 .disc-title {
   margin: 0;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -42,7 +42,7 @@
 
 .disc-subtitle {
   margin: 4px 0 0;
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--text-secondary);
 }
 
@@ -175,7 +175,7 @@
 
 .disc-member-bio {
   margin: 0 0 18px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.55;
   color: var(--text-secondary);
 }

@@ -395,7 +395,14 @@ function ChatPage() {
                       onClick={() => setSelectedConversation(conversation)}
                     >
                       <span className="chat-avatar">
-                        {getInitials(otherUser?.name)}
+                        {otherUser?.profilePicture ? (
+                          <img
+                            src={otherUser.profilePicture}
+                            alt={otherUser.name || "Member"}
+                          />
+                        ) : (
+                          getInitials(otherUser?.name)
+                        )}
                       </span>
                       <div className="chat-conv-body">
                         <div className="chat-conv-top">
@@ -424,7 +431,14 @@ function ChatPage() {
                 <div className="chat-thread-head">
                   <div className="chat-thread-peer">
                     <span className="chat-avatar chat-avatar--teal">
-                      {getInitials(activeOther?.name)}
+                      {activeOther?.profilePicture ? (
+                        <img
+                          src={activeOther.profilePicture}
+                          alt={activeOther.name || "Member"}
+                        />
+                      ) : (
+                        getInitials(activeOther?.name)
+                      )}
                     </span>
                     <div>
                       <h2 className="chat-thread-name">

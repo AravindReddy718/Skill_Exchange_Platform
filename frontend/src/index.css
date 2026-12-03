@@ -1,4 +1,6 @@
 :root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
   --bg-page: #f7f8fa;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;

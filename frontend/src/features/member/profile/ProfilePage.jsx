@@ -13,9 +13,12 @@ import {
   LuSlidersHorizontal,
   LuSparkles,
   LuTrash2,
+  LuUpload,
   LuUserCheck,
+  LuX,
 } from "react-icons/lu";
 import api from "../../../services/api";
+import { useAuth } from "../../../context/AuthContext";
 import "./ProfilePage.css";
 
 const WEEKDAYS = [
@@ -50,7 +53,32 @@ function formatMonthYear(dateValue) {
   return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
 
+function resizeImageToDataUrl(file, maxSize = 256) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.readAsDataURL(file);
+  });
+}
+
 function ProfilePage() {
+  const { updateUser } = useAuth();
   const [profile, setProfile] = useState(null);
 
   const [formData, setFormData] = useState({
@@ -160,6 +188,22 @@ function ProfilePage() {
     });
   };
 
+  const handleProfilePictureFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file (PNG, JPG, WebP).");
+      return;
+    }
+    try {
+      setError("");
+      const dataUrl = await resizeImageToDataUrl(file);
+      setFormData((current) => ({ ...current, profilePicture: dataUrl }));
+    } catch (err) {
+      setError(err.message || "Failed to process image.");
+    }
+  };
+
   const handleProfileSave = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -168,7 +212,12 @@ function ProfilePage() {
 
     try {
       const response = await api.put("/member/profile", formData);
-      setProfile(response.data.profile);
+      const updated = response.data.profile;
+      setProfile(updated);
+      updateUser({
+        name: updated.name,
+        profilePicture: updated.profilePicture,
+      });
       setEditing(false);
       setMessage("Profile updated successfully");
     } catch (err) {
@@ -470,35 +519,74 @@ function ProfilePage() {
               <h2 className="profile-card-title">Edit Profile</h2>
             </div>
 
-            <div className="profile-form-grid">
-              <div className="profile-field">
-                <label htmlFor="name" className="profile-label">
-                  Name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  className="profile-input"
-                  value={formData.name}
-                  onChange={handleProfileChange}
-                  required
-                />
+            <div className="profile-field">
+              <span className="profile-label">Profile Picture</span>
+              <div className="profile-photo-editor">
+                <div className="profile-avatar-circle profile-avatar-circle--sm">
+                  {formData.profilePicture ? (
+                    <img src={formData.profilePicture} alt="Preview" />
+                  ) : (
+                    getInitials(formData.name || profile.name)
+                  )}
+                </div>
+                <div className="profile-photo-controls">
+                  <div className="profile-photo-btns">
+                    <label
+                      className="profile-btn-secondary"
+                      style={{ cursor: "pointer" }}
+                    >
+                      <LuUpload size={13} />
+                      <span>Upload Photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={handleProfilePictureFile}
+                      />
+                    </label>
+                    {formData.profilePicture && (
+                      <button
+                        type="button"
+                        className="profile-btn-secondary"
+                        onClick={() =>
+                          setFormData((c) => ({ ...c, profilePicture: "" }))
+                        }
+                      >
+                        <LuX size={13} />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="profilePicture"
+                    name="profilePicture"
+                    type="text"
+                    className="profile-input"
+                    placeholder="Or paste an image URL (https://...)"
+                    aria-label="Profile Picture URL"
+                    value={
+                      formData.profilePicture.startsWith("data:")
+                        ? ""
+                        : formData.profilePicture
+                    }
+                    onChange={handleProfileChange}
+                  />
+                </div>
               </div>
+            </div>
 
-              <div className="profile-field">
-                <label htmlFor="profilePicture" className="profile-label">
-                  Profile Picture URL
-                </label>
-                <input
-                  id="profilePicture"
-                  name="profilePicture"
-                  type="url"
-                  className="profile-input"
-                  placeholder="https://..."
-                  value={formData.profilePicture}
-                  onChange={handleProfileChange}
-                />
-              </div>
+            <div className="profile-field">
+              <label htmlFor="name" className="profile-label">
+                Name
+              </label>
+              <input
+                id="name"
+                name="name"
+                className="profile-input"
+                value={formData.name}
+                onChange={handleProfileChange}
+                required
+              />
             </div>
 
             <div className="profile-field">
