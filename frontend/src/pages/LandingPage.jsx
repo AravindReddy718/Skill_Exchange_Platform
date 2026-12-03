@@ -15,6 +15,7 @@ import {
   SarahAvatar,
   SarahVideoIllustration,
 } from "./LandingIllustrations";
+import ThemeToggle from "../components/ThemeToggle";
 import "./LandingPage.css";
 
 export default function LandingPage() {
@@ -40,6 +41,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="landing-nav-actions">
+            <ThemeToggle />
             <Link to="/login" className="landing-login-link">
               Log In
             </Link>

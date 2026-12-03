@@ -26,7 +26,7 @@
 .moderation-kpi-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: #cbd5e1;
+  border-color: var(--text-muted);
 }
 
 .moderation-kpi-top {
@@ -257,6 +257,7 @@
 
 /* ── Table Card ───────────────────────────────────────────────────────────── */
 .moderation-table-card {
+  min-width: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -282,7 +283,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-muted);
-  background: #f8fafc;
+  background: var(--bg-elevated);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -303,7 +304,7 @@
 }
 
 .moderation-table tbody tr:hover {
-  background: #fafcfd;
+  background: var(--bg-elevated);
 }
 
 /* Target pill */
@@ -499,17 +500,18 @@
 
 .moderation-action-btn--delete {
   background: var(--accent-amber-soft);
-  border-color: #fde68a;
-  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.35);
+  color: var(--accent-amber);
 }
 
 .moderation-action-btn--delete:hover:not(:disabled) {
-  background: #fef3c7;
+  background: var(--accent-amber);
+  color: #ffffff;
 }
 
 .moderation-action-btn--suspend {
   background: var(--danger-soft);
-  border-color: #fecaca;
+  border-color: rgba(220, 38, 38, 0.35);
   color: var(--danger);
 }
 
@@ -658,6 +660,7 @@
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
   font-family: inherit;
   font-size: 13px;
   color: var(--text-primary);
@@ -690,6 +693,20 @@
 @media (max-width: 640px) {
   .moderation-kpis {
     grid-template-columns: 1fr;
+  }
+
+  .moderation-controls {
+    width: 100%;
+  }
+
+  .moderation-type-select-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .moderation-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .moderation-search-input {

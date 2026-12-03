@@ -62,13 +62,13 @@
 .exch-alert--error {
   background: var(--danger-soft);
   color: var(--danger);
-  border: 1px solid #fecaca;
+  border: 1px solid rgba(220, 38, 38, 0.35);
 }
 
 .exch-alert--success {
   background: var(--accent-mint-soft);
   color: var(--accent-primary);
-  border: 1px solid #99f6e4;
+  border: 1px solid rgba(13, 148, 136, 0.35);
 }
 
 /* ── Toolbar (Tabs + Status Pills) ───────────────────────────────────────── */
@@ -86,7 +86,8 @@
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
-  background: #e2e8f0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
 }
 
 .exch-seg-btn {
@@ -136,8 +137,8 @@
 }
 
 .exch-filter-pill.active {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: var(--accent-btn-bg);
+  border-color: var(--accent-btn-bg);
   color: #ffffff;
 }
 
@@ -164,7 +165,7 @@
 .exch-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: #cbd5e1;
+  border-color: var(--text-muted);
 }
 
 .exch-card-head {
@@ -250,7 +251,7 @@
   gap: 12px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-color);
 }
 
@@ -288,7 +289,7 @@
   padding: 11px 14px;
   border-radius: 9px;
   border-left: 3px solid var(--accent-primary);
-  background: #f8fafc;
+  background: var(--bg-elevated);
   font-size: 13.5px;
   font-style: italic;
   color: var(--text-secondary);
@@ -334,7 +335,7 @@
 
 .exch-btn-reject:hover:not(:disabled) {
   background: var(--danger-soft);
-  border-color: #fecaca;
+  border-color: rgba(220, 38, 38, 0.35);
   color: var(--danger);
 }
 

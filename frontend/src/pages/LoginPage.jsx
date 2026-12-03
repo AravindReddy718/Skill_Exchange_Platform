@@ -6,6 +6,7 @@ import { auth, googleProvider, isFirebaseConfigured } from "../firebase";
 import { useAuth } from "../context/AuthContext";
 import OtpVerification from "../components/OtpVerification";
 import SetupPassword from "../components/SetupPassword";
+import ThemeToggle from "../components/ThemeToggle";
 import signupHeroImg from "../assets/signup-hero.png";
 import "./AuthPage.css";
 
@@ -159,6 +160,9 @@ function LoginPage() {
 
       {/* Right Sign-In Card */}
       <main className="auth-form-panel">
+        <div className="auth-theme-corner">
+          <ThemeToggle />
+        </div>
         <div className="auth-card">
           {setupPasswordUser ? (
             <SetupPassword
