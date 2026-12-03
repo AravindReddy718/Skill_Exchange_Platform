@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -14,7 +13,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore authentication after browser refresh
   useEffect(() => {
     const restoreSession = async () => {
       const token = localStorage.getItem("token");
@@ -27,7 +25,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await api.get("/auth/me");
         setUser(response.data.user);
-      } catch (error) {
+      } catch {
         localStorage.removeItem("token");
         setUser(null);
       } finally {
@@ -38,32 +36,50 @@ export const AuthProvider = ({ children }) => {
     restoreSession();
   }, []);
 
-  // Login
-  const login = async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
-
-    const { token, user } = response.data;
-
+  const completeAuthSession = ({ token, user: authUser }) => {
     localStorage.setItem("token", token);
-    setUser(user);
-
-    return user;
+    setUser(authUser);
+    return authUser;
   };
 
-  // Register
+  const login = async (credentials) => {
+    const response = await api.post("/auth/login", credentials);
+    if (response.data.require2FA) {
+      return response.data;
+    }
+
+    const authUser = completeAuthSession(response.data);
+    return { user: authUser };
+  };
+
   const register = async (userData) => {
     const response = await api.post("/auth/register", userData);
-
     return response.data;
   };
 
-  // Logout
+  const googleLogin = async (googleProfile) => {
+    const response = await api.post("/auth/google", googleProfile);
+    if (response.data.require2FA) {
+      return response.data;
+    }
+
+    const authUser = completeAuthSession(response.data);
+    return { user: authUser };
+  };
+
+  const update2FASetting = async (enabled) => {
+    const response = await api.patch("/auth/2fa", { enabled });
+    setUser((prev) =>
+      prev ? { ...prev, twoFactorEnabled: response.data.twoFactorEnabled } : prev
+    );
+    return response.data;
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
   };
 
-  // Update cached user fields locally
   const updateUser = (updates) => {
     setUser((prev) => (prev ? { ...prev, ...updates } : prev));
   };
@@ -73,6 +89,9 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
+    googleLogin,
+    completeAuthSession,
+    update2FASetting,
     logout,
     updateUser,
     isAuthenticated: !!user,
@@ -87,14 +106,11 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom authentication hook
 export const useAuth = () => {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used within an AuthProvider"
-    );
+    throw new Error("useAuth must be used within an AuthProvider");
   }
 
   return context;

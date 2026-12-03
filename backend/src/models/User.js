@@ -114,6 +114,42 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+
+    hasPassword: {
+      type: Boolean,
+      default: true,
+    },
+
+    twoFactorEnabled: {
+      type: Boolean,
+      default: true,
+    },
+
+    twoFactorOtp: {
+      type: String,
+      default: null,
+    },
+
+    twoFactorOtpExpires: {
+      type: Date,
+      default: null,
+    },
+
+    resetPasswordOtp: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordOtpExpires: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );
