@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LuArrowRight, LuEye, LuEyeOff } from "react-icons/lu";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider, isFirebaseConfigured } from "../firebase";
 import { useAuth } from "../context/AuthContext";
+import OtpVerification from "../components/OtpVerification";
+import SetupPassword from "../components/SetupPassword";
 import signupHeroImg from "../assets/signup-hero.png";
 import "./AuthPage.css";
 
@@ -18,9 +22,27 @@ function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const [twoFactorState, setTwoFactorState] = useState(null);
+  const [setupPasswordUser, setSetupPasswordUser] = useState(null);
 
-  const { register } = useAuth();
+  const { register, googleLogin, completeAuthSession, updateUser } = useAuth();
   const navigate = useNavigate();
+
+  const redirectAfterAuth = (authUser) => {
+    navigate(authUser.role === "admin" ? "/admin" : "/member", {
+      replace: true,
+    });
+  };
+
+  const handleAuthComplete = (authUser) => {
+    if (authUser.hasPassword === false) {
+      setTwoFactorState(null);
+      setSetupPasswordUser(authUser);
+      return;
+    }
+    redirectAfterAuth(authUser);
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -41,12 +63,21 @@ function RegisterPage() {
     setSubmitting(true);
 
     try {
-      await register({
+      const result = await register({
         name: formData.name,
         username: formData.username,
         email: formData.email,
         password: formData.password,
       });
+
+      if (result.require2FA) {
+        setTwoFactorState({
+          email: result.email,
+          tempToken: result.tempToken,
+          message: result.message,
+        });
+        return;
+      }
 
       navigate("/login", {
         replace: true,
@@ -59,6 +90,49 @@ function RegisterPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError("");
+
+    if (!isFirebaseConfigured || !auth || !googleProvider) {
+      setError(
+        "Google Sign-In is not configured yet. Add your VITE_FIREBASE_* keys to frontend/.env."
+      );
+      return;
+    }
+
+    setGoogleSubmitting(true);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const authResult = await googleLogin({
+        name: result.user.displayName || "",
+        email: result.user.email,
+        photo: result.user.photoURL || "",
+      });
+
+      if (authResult.require2FA) {
+        setTwoFactorState({
+          email: authResult.email,
+          tempToken: authResult.tempToken,
+          message: authResult.message,
+        });
+        return;
+      }
+
+      handleAuthComplete(authResult.user);
+    } catch (err) {
+      if (err.code === "auth/popup-closed-by-user") {
+        setError("Google sign-in popup was closed.");
+      } else {
+        setError(
+          err.response?.data?.message ||
+            "Could not sign in with Google. Please try again."
+        );
+      }
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
 
@@ -110,14 +184,36 @@ function RegisterPage() {
       {/* Right Sign-Up Card */}
       <main className="auth-form-panel">
         <div className="auth-card">
-          <div className="auth-eyebrow">
-            <span className="auth-eyebrow-dot" />
-            Start Free Exchange
-          </div>
-          <h2 className="auth-card-title">Create Account</h2>
-          <p className="auth-card-subtitle">
-            Join SkillSwap and start trading skills for free.
-          </p>
+          {setupPasswordUser ? (
+            <SetupPassword
+              email={setupPasswordUser.email}
+              onComplete={(updatedUser) => {
+                updateUser(updatedUser);
+                redirectAfterAuth(updatedUser);
+              }}
+            />
+          ) : twoFactorState ? (
+            <OtpVerification
+              email={twoFactorState.email}
+              tempToken={twoFactorState.tempToken}
+              title="Verify Your Email"
+              backLabel="Back to Register"
+              onBack={() => setTwoFactorState(null)}
+              onSuccess={(data) => {
+                const authUser = completeAuthSession(data);
+                handleAuthComplete(authUser);
+              }}
+            />
+          ) : (
+            <>
+              <div className="auth-eyebrow">
+                <span className="auth-eyebrow-dot" />
+                Start Free Exchange
+              </div>
+              <h2 className="auth-card-title">Create Account</h2>
+              <p className="auth-card-subtitle">
+                Join SkillSwap and start trading skills for free.
+              </p>
 
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="auth-field-row">
@@ -255,11 +351,8 @@ function RegisterPage() {
           <button
             type="button"
             className="auth-google-btn"
-            onClick={() =>
-              setError(
-                "Google Sign-In is not configured yet. Please register with your email and password."
-              )
-            }
+            onClick={handleGoogleSignIn}
+            disabled={submitting || googleSubmitting}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -279,7 +372,9 @@ function RegisterPage() {
                 d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.25 6.64l4 3.1C6.2 6.89 8.86 4.77 12 4.77Z"
               />
             </svg>
-            <span>Continue with Google</span>
+            <span>
+              {googleSubmitting ? "Connecting..." : "Continue with Google"}
+            </span>
           </button>
 
           <p className="auth-footer-text">
@@ -288,6 +383,8 @@ function RegisterPage() {
               Login
             </Link>
           </p>
+            </>
+          )}
         </div>
       </main>
     </div>

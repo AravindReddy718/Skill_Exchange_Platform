@@ -474,6 +474,102 @@
   text-decoration: underline;
 }
 
+/* ── 2FA OTP Verification ────────────────────────────────────────────────── */
+.auth-otp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-otp-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-otp-shield {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--accent-mint-soft);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.auth-otp-header .auth-card-subtitle {
+  margin-bottom: 4px;
+}
+
+.auth-otp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-otp-box {
+  height: 50px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: center;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-otp-box:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-mint-soft);
+}
+
+.auth-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.auth-otp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.auth-otp-link:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.auth-otp-link--accent {
+  color: var(--accent-primary);
+}
+
+.auth-otp-link--accent:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.auth-otp-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 960px) {
   .auth-split-page {
     grid-template-columns: 1fr;

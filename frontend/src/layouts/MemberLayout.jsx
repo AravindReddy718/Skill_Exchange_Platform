@@ -1,16 +1,26 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  LuArrowLeftRight,
+  LuCalendar,
+  LuCompass,
+  LuLogOut,
+  LuMenu,
+  LuMessageCircle,
+  LuUser,
+  LuUsers,
+  LuX,
+} from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
 import "./MemberLayout.css";
 
 const MEMBER_LINKS = [
-  { to: "/member/discovery", label: "Discover" },
-  { to: "/member/exchanges", label: "Exchanges" },
-  { to: "/member/calendar", label: "Calendar" },
-  { to: "/member/community", label: "Community" },
-  { to: "/member/chat", label: "Chat" },
-  { to: "/member/profile", label: "Profile" },
+  { to: "/member/discovery", label: "Discover", icon: LuCompass },
+  { to: "/member/exchanges", label: "Exchanges", icon: LuArrowLeftRight },
+  { to: "/member/calendar", label: "Calendar", icon: LuCalendar },
+  { to: "/member/community", label: "Community", icon: LuUsers },
+  { to: "/member/chat", label: "Chat", icon: LuMessageCircle },
+  { to: "/member/profile", label: "Profile", icon: LuUser },
 ];
 
 function getInitials(name = "") {
@@ -25,6 +35,8 @@ export default function MemberLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isChatPage = location.pathname.startsWith("/member/chat");
 
   const handleLogout = () => {
     logout();
@@ -41,17 +53,21 @@ export default function MemberLayout() {
           </Link>
 
           <nav className="member-nav-links" aria-label="Member navigation">
-            {MEMBER_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `member-nav-link ${isActive ? "active" : ""}`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {MEMBER_LINKS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `member-nav-link ${isActive ? "active" : ""}`
+                  }
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
 
           <div className="member-nav-right">
@@ -108,18 +124,22 @@ export default function MemberLayout() {
           className={`member-mobile-drawer ${menuOpen ? "open" : ""}`}
           aria-label="Mobile member navigation"
         >
-          {MEMBER_LINKS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `member-nav-link ${isActive ? "active" : ""}`
-              }
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {MEMBER_LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `member-nav-link ${isActive ? "active" : ""}`
+                }
+                onClick={() => setMenuOpen(false)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
         </nav>
       </header>
 
@@ -134,6 +154,17 @@ export default function MemberLayout() {
           </span>
         </div>
       </footer>
+
+      {!isChatPage && (
+        <Link
+          to="/member/chat"
+          className="member-chat-fab"
+          aria-label="Open Chat"
+          title="Open Chats"
+        >
+          <LuMessageCircle size={22} />
+        </Link>
+      )}
     </div>
   );
 }

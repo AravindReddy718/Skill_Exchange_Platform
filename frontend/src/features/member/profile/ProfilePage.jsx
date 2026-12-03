@@ -10,6 +10,7 @@ import {
   LuPencil,
   LuPlus,
   LuRefreshCw,
+  LuShieldCheck,
   LuSlidersHorizontal,
   LuSparkles,
   LuTrash2,
@@ -78,8 +79,9 @@ function resizeImageToDataUrl(file, maxSize = 256) {
 }
 
 function ProfilePage() {
-  const { updateUser } = useAuth();
+  const { user, updateUser, update2FASetting } = useAuth();
   const [profile, setProfile] = useState(null);
+  const [toggling2FA, setToggling2FA] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -1223,6 +1225,68 @@ function ProfilePage() {
               </div>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* ── Account Security (2FA) ─────────────────────────────────────────── */}
+      <section className="profile-card">
+        <div className="profile-card-head">
+          <div className="profile-card-title-group">
+            <span className="profile-card-icon">
+              <LuShieldCheck size={18} />
+            </span>
+            <div>
+              <h2 className="profile-card-title">Account Security</h2>
+              <p className="profile-card-subtitle">
+                Require a 6-digit email verification code when signing in
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="profile-security-row">
+          <div>
+            <div className="profile-security-title">
+              Two-Factor Authentication (2FA)
+            </div>
+            <p className="profile-security-desc">
+              {user?.twoFactorEnabled !== false
+                ? `Enabled — a 6-digit code is sent to ${user?.email || "your email"} at sign-in.`
+                : "Disabled — you sign in directly with your password or Google."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={
+              user?.twoFactorEnabled !== false
+                ? "profile-btn-secondary"
+                : "profile-btn-primary"
+            }
+            disabled={toggling2FA}
+            onClick={async () => {
+              const nextEnabled = user?.twoFactorEnabled === false;
+              setToggling2FA(true);
+              setError("");
+              setMessage("");
+              try {
+                const res = await update2FASetting(nextEnabled);
+                setMessage(res.message);
+              } catch (err) {
+                setError(
+                  err.response?.data?.message ||
+                    "Failed to update two-factor setting"
+                );
+              } finally {
+                setToggling2FA(false);
+              }
+            }}
+          >
+            {toggling2FA
+              ? "Updating..."
+              : user?.twoFactorEnabled !== false
+                ? "Disable 2FA"
+                : "Enable 2FA"}
+          </button>
         </div>
       </section>
     </div>
