@@ -57,7 +57,11 @@ export default function MemberLayout() {
           <div className="member-nav-right">
             <Link to="/member/profile" className="member-user-chip">
               <span className="member-user-avatar">
-                {getInitials(user?.name)}
+                {user?.profilePicture ? (
+                  <img src={user.profilePicture} alt={user?.name || "Member"} />
+                ) : (
+                  getInitials(user?.name)
+                )}
               </span>
               <div className="member-user-meta">
                 <div className="member-user-name">
@@ -128,11 +132,6 @@ export default function MemberLayout() {
           <span>
             © 2026 SkillSwap Platform. Rigor, trust, and peer-to-peer exchange.
           </span>
-          <div className="member-footer-links">
-            <Link to="/member/community">Community</Link>
-            <Link to="/member/exchanges">Exchanges</Link>
-            <Link to="/member/profile">Profile</Link>
-          </div>
         </div>
       </footer>
     </div>

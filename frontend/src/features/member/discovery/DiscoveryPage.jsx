@@ -4,6 +4,7 @@ import {
   LuArrowLeftRight,
   LuArrowUpRight,
   LuCalendar,
+  LuCheck,
   LuCircleCheck,
   LuClock,
   LuNetwork,
@@ -33,6 +34,7 @@ function formatSkillLabel(item) {
 
 function DiscoveryPage() {
   const [recommendations, setRecommendations] = useState([]);
+  const [sentMemberIds, setSentMemberIds] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,15 +55,28 @@ function DiscoveryPage() {
     async function loadRecommendations() {
       try {
         setError("");
-        const response = await api.get("/member/discovery");
-        if (!cancelled) {
-          setRecommendations(response.data.recommendations || []);
-        }
-      } catch (err) {
-        if (!cancelled) {
+        const [discRes, sentRes] = await Promise.allSettled([
+          api.get("/member/discovery"),
+          api.get("/member/exchanges/sent"),
+        ]);
+
+        if (cancelled) return;
+
+        if (discRes.status === "fulfilled") {
+          setRecommendations(discRes.value.data.recommendations || []);
+        } else {
           setError(
-            err.response?.data?.message || "Failed to load recommendations"
+            discRes.reason?.response?.data?.message ||
+              "Failed to load recommendations"
           );
+        }
+
+        if (sentRes.status === "fulfilled") {
+          const activeSentIds = (sentRes.value.data.requests || [])
+            .filter((req) => ["pending", "accepted"].includes(req.status))
+            .map((req) => String(req.receiver?._id || req.receiver))
+            .filter(Boolean);
+          setSentMemberIds(Array.from(new Set(activeSentIds)));
         }
       } finally {
         if (!cancelled) {
@@ -142,6 +157,10 @@ function DiscoveryPage() {
         message: requestForm.message,
       });
 
+      const sentReceiverId = String(activeRequestMember.member._id);
+      setSentMemberIds((prev) =>
+        prev.includes(sentReceiverId) ? prev : [...prev, sentReceiverId]
+      );
       setMessage(
         response.data.message || "Exchange request sent successfully"
       );
@@ -405,7 +424,16 @@ function DiscoveryPage() {
                   </div>
                 </div>
 
-                {featuredCanExchange ? (
+                {sentMemberIds.includes(String(featured.member._id)) ? (
+                  <button
+                    type="button"
+                    className="disc-request-btn disc-request-btn--sent"
+                    disabled
+                  >
+                    <LuCheck size={15} />
+                    <span>Exchange Request Sent</span>
+                  </button>
+                ) : featuredCanExchange ? (
                   <button
                     type="button"
                     className="disc-request-btn"
@@ -578,7 +606,16 @@ function DiscoveryPage() {
                           </div>
                         </div>
 
-                        {canExchange ? (
+                        {sentMemberIds.includes(String(member._id)) ? (
+                          <button
+                            type="button"
+                            className="disc-request-btn disc-request-btn--sent"
+                            disabled
+                          >
+                            <LuCheck size={15} />
+                            <span>Exchange Request Sent</span>
+                          </button>
+                        ) : canExchange ? (
                           <button
                             type="button"
                             className="disc-request-btn"

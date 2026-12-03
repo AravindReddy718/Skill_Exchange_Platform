@@ -63,12 +63,18 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Update cached user fields locally
+  const updateUser = (updates) => {
+    setUser((prev) => (prev ? { ...prev, ...updates } : prev));
+  };
+
   const value = {
     user,
     loading,
     login,
     register,
     logout,
+    updateUser,
     isAuthenticated: !!user,
     isAdmin: user?.role === "admin",
     isMember: user?.role === "member",

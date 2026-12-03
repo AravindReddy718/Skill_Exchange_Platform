@@ -1,7 +1,57 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  LuCalendar,
+  LuCalendarPlus,
+  LuCheck,
+  LuCircleCheck,
+  LuCopy,
+  LuExternalLink,
+  LuGlobe,
+  LuPencil,
+  LuVideo,
+} from "react-icons/lu";
 import api from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
+import "./CalendarPage.css";
+
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] || "M").slice(0, 2).toUpperCase();
+}
+
+function formatSessionRange(start, end) {
+  if (!start) return "—";
+  const s = new Date(start);
+  const e = end ? new Date(end) : null;
+  if (Number.isNaN(s.getTime())) return "—";
+
+  const datePart = s.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  const startPart = s.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const endPart =
+    e && !Number.isNaN(e.getTime())
+      ? ` – ${e.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+      : "";
+
+  return `${datePart} · ${startPart}${endPart}`;
+}
+
+function getDurationMinutes(start, end) {
+  if (!start || !end) return null;
+  const diff = Math.round(
+    (new Date(end).getTime() - new Date(start).getTime()) / 60000
+  );
+  return diff > 0 ? diff : null;
+}
 
 function CalendarPage() {
   const { user } = useAuth();
@@ -12,6 +62,8 @@ function CalendarPage() {
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [copiedId, setCopiedId] = useState("");
+  const [confirmAction, setConfirmAction] = useState(null);
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -28,15 +80,9 @@ function CalendarPage() {
   const [formData, setFormData] = useState(emptyForm);
   const [editingSessionId, setEditingSessionId] = useState(null);
 
-  useEffect(() => {
-    loadPageData();
-  }, []);
-
   const loadPageData = async () => {
     try {
-      setLoading(true);
       setError("");
-
       const [sessionsResponse, sentResponse, receivedResponse] =
         await Promise.all([
           api.get("/member/calendar"),
@@ -54,33 +100,74 @@ function CalendarPage() {
       );
 
       const uniqueExchanges = Array.from(
-        new Map(
-          accepted.map((request) => [request._id, request])
-        ).values()
+        new Map(accepted.map((request) => [request._id, request])).values()
       );
 
       setAcceptedExchanges(uniqueExchanges);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to load calendar"
-      );
+      setError(err.response?.data?.message || "Failed to load calendar");
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadInitialCalendar() {
+      try {
+        setError("");
+        const [sessionsResponse, sentResponse, receivedResponse] =
+          await Promise.all([
+            api.get("/member/calendar"),
+            api.get("/member/exchanges/sent"),
+            api.get("/member/exchanges/received"),
+          ]);
+
+        if (cancelled) return;
+
+        setSessions(sessionsResponse.data.sessions || []);
+
+        const sent = sentResponse.data.requests || [];
+        const received = receivedResponse.data.requests || [];
+        const accepted = [...sent, ...received].filter(
+          (request) => request.status === "accepted"
+        );
+        const uniqueExchanges = Array.from(
+          new Map(accepted.map((request) => [request._id, request])).values()
+        );
+        setAcceptedExchanges(uniqueExchanges);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.response?.data?.message || "Failed to load calendar");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadInitialCalendar();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => setMessage(""), 5000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
   const getOtherParticipant = (exchange) => {
     const isSender =
-      String(exchange.sender?._id || exchange.sender) ===
-      String(user?._id);
-
+      String(exchange.sender?._id || exchange.sender) === String(user?._id);
     return isSender ? exchange.receiver : exchange.sender;
   };
 
   const getSessionPartner = (session) => {
-    const organizerId =
-      session.organizer?._id || session.organizer;
-
+    const organizerId = session.organizer?._id || session.organizer;
     return String(organizerId) === String(user?._id)
       ? session.participant
       : session.organizer;
@@ -102,16 +189,8 @@ function CalendarPage() {
       setMessage("");
 
       if (editingSessionId) {
-        const {
-          exchangeRequest,
-          ...updateData
-        } = formData;
-
-        await api.put(
-          `/member/calendar/${editingSessionId}`,
-          updateData
-        );
-
+        const { exchangeRequest: _exchangeRequest, ...updateData } = formData;
+        await api.put(`/member/calendar/${editingSessionId}`, updateData);
         setMessage("Session updated successfully");
       } else {
         await api.post("/member/calendar", formData);
@@ -120,12 +199,9 @@ function CalendarPage() {
 
       setFormData(emptyForm);
       setEditingSessionId(null);
-
       await loadPageData();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to save session"
-      );
+      setError(err.response?.data?.message || "Failed to save session");
     } finally {
       setSaving(false);
     }
@@ -135,8 +211,7 @@ function CalendarPage() {
     setEditingSessionId(session._id);
 
     setFormData({
-      exchangeRequest:
-        session.exchangeRequest?._id || "",
+      exchangeRequest: session.exchangeRequest?._id || "",
       title: session.title || "",
       description: session.description || "",
       startTime: session.startTime
@@ -158,49 +233,48 @@ function CalendarPage() {
     setError("");
   };
 
-  const handleCancelSession = async (sessionId) => {
-    if (!window.confirm("Are you sure you want to cancel this session?")) {
-      return;
-    }
+  const executeSessionAction = async () => {
+    if (!confirmAction) return;
+    const { sessionId, action } = confirmAction;
 
     try {
       setError("");
       setMessage("");
 
-      await api.patch(
-        `/member/calendar/${sessionId}/cancel`
+      await api.patch(`/member/calendar/${sessionId}/${action}`);
+      setMessage(
+        action === "complete"
+          ? "Session marked as completed"
+          : "Session cancelled successfully"
       );
-
-      setMessage("Session cancelled successfully");
+      setConfirmAction(null);
       await loadPageData();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to cancel session"
+        err.response?.data?.message ||
+          `Failed to ${action === "complete" ? "complete" : "cancel"} session`
       );
     }
   };
 
-  const handleCompleteSession = async (sessionId) => {
-    if (!window.confirm("Mark this session as completed?")) {
-      return;
-    }
-
+  const handleCopyLink = async (sessionId, link) => {
     try {
-      setError("");
-      setMessage("");
-
-      await api.patch(
-        `/member/calendar/${sessionId}/complete`
-      );
-
-      setMessage("Session marked as completed");
-      await loadPageData();
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to complete session"
-      );
+      await navigator.clipboard.writeText(link);
+      setCopiedId(sessionId);
+      setTimeout(() => setCopiedId(""), 2000);
+    } catch {
+      setError("Could not copy meeting link.");
     }
   };
+
+  const statusCounts = useMemo(() => {
+    return {
+      all: sessions.length,
+      scheduled: sessions.filter((s) => s.status === "scheduled").length,
+      completed: sessions.filter((s) => s.status === "completed").length,
+      cancelled: sessions.filter((s) => s.status === "cancelled").length,
+    };
+  }, [sessions]);
 
   const filteredSessions =
     filter === "all"
@@ -208,236 +282,438 @@ function CalendarPage() {
       : sessions.filter((session) => session.status === filter);
 
   if (loading) {
-    return <p>Loading calendar...</p>;
+    return (
+      <div className="cal-page">
+        <div className="cal-empty-card">Loading calendar...</div>
+      </div>
+    );
   }
 
   return (
-    <div>
-      <h1>My Calendar</h1>
+    <div className="cal-page">
+      {/* Header */}
+      <header className="cal-header">
+        <div>
+          <h1 className="cal-title">Learning Calendar</h1>
+          <p className="cal-subtitle">
+            Schedule and manage your 1-on-1 skill exchange sessions.
+          </p>
+        </div>
 
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+        <span className="cal-summary-pill">
+          <LuCalendar size={14} />
+          {statusCounts.scheduled} Active Sessions · {statusCounts.completed}{" "}
+          Completed
+        </span>
+      </header>
 
-      {/* Schedule / Edit Form */}
-      <section>
-        <h2>
-          {editingSessionId ? "Edit Session" : "Schedule a Session"}
-        </h2>
+      {error && (
+        <div role="alert" className="cal-alert cal-alert--error">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div role="status" className="cal-alert cal-alert--success">
+          {message}
+        </div>
+      )}
 
-        <form onSubmit={handleSubmit}>
-          {!editingSessionId && (
-            <>
-              <label htmlFor="exchangeRequest">
-                Accepted Exchange
-              </label>
-
-              <select
-                id="exchangeRequest"
-                name="exchangeRequest"
-                value={formData.exchangeRequest}
-                onChange={handleFormChange}
-                required
+      <div className="cal-grid">
+        {/* Left: Sessions List */}
+        <div className="cal-left">
+          <div className="cal-tabs" role="tablist" aria-label="Session status">
+            {[
+              { key: "all", label: "All" },
+              { key: "scheduled", label: "Scheduled" },
+              { key: "completed", label: "Completed" },
+              { key: "cancelled", label: "Cancelled" },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === tab.key}
+                className={`cal-tab ${filter === tab.key ? "active" : ""}`}
+                onClick={() => setFilter(tab.key)}
               >
-                <option value="">Select an exchange</option>
+                <span>{tab.label}</span>
+                <span className="cal-tab-count">{statusCounts[tab.key]}</span>
+              </button>
+            ))}
+          </div>
 
-                {acceptedExchanges.map((exchange) => {
-                  const partner = getOtherParticipant(exchange);
+          {filteredSessions.length === 0 ? (
+            <div className="cal-empty-card">No sessions found.</div>
+          ) : (
+            <div className="cal-sessions-list">
+              {filteredSessions.map((session) => {
+                const partner = getSessionPartner(session);
+                const durationMins = getDurationMinutes(
+                  session.startTime,
+                  session.endTime
+                );
 
-                  return (
-                    <option
-                      key={exchange._id}
-                      value={exchange._id}
-                    >
-                      {partner?.name || "Member"} —{" "}
-                      {exchange.skillOffered?.name || "Skill"} /{" "}
-                      {exchange.skillRequested?.name || "Skill"}
-                    </option>
-                  );
-                })}
-              </select>
+                return (
+                  <article key={session._id} className="cal-session-card">
+                    <div className="cal-session-head">
+                      <div className="cal-session-title-row">
+                        <span
+                          className={`cal-title-dot cal-title-dot--${session.status}`}
+                        />
+                        <h2 className="cal-session-title">{session.title}</h2>
+                      </div>
 
-              {acceptedExchanges.length === 0 && (
-                <p>No accepted exchanges available.</p>
-              )}
-            </>
+                      <span
+                        className={`cal-status-pill cal-status-pill--${session.status}`}
+                      >
+                        {session.status === "completed" && (
+                          <LuCircleCheck size={12} />
+                        )}
+                        {session.status}
+                      </span>
+                    </div>
+
+                    <div className="cal-partner-row">
+                      <div className="cal-partner-left">
+                        <span className="cal-avatar">
+                          {partner?.profilePicture ? (
+                            <img
+                              src={partner.profilePicture}
+                              alt={partner.name || "Member"}
+                            />
+                          ) : (
+                            getInitials(partner?.name)
+                          )}
+                        </span>
+                        <span>
+                          with <strong>{partner?.name || "Member"}</strong>
+                          {partner?.username ? ` (@${partner.username})` : ""}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="cal-time-strip">
+                      <span className="cal-time-left">
+                        <LuCalendar size={14} />
+                        <span>
+                          {formatSessionRange(
+                            session.startTime,
+                            session.endTime
+                          )}
+                        </span>
+                      </span>
+                      {durationMins && (
+                        <span className="cal-duration-text">
+                          Duration: {durationMins} mins
+                        </span>
+                      )}
+                    </div>
+
+                    {session.description && (
+                      <p className="cal-session-desc">{session.description}</p>
+                    )}
+
+                    {session.meetingLink && (
+                      <div className="cal-meeting-strip">
+                        <span className="cal-meeting-url">
+                          <LuVideo size={14} />
+                          <span>{session.meetingLink}</span>
+                        </span>
+                        <div className="cal-meeting-actions">
+                          <button
+                            type="button"
+                            className="cal-btn-outline"
+                            onClick={() =>
+                              handleCopyLink(session._id, session.meetingLink)
+                            }
+                          >
+                            {copiedId === session._id ? (
+                              <>
+                                <LuCheck size={13} />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <LuCopy size={13} />
+                                <span>Copy Link</span>
+                              </>
+                            )}
+                          </button>
+
+                          <a
+                            href={session.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="cal-btn-primary"
+                          >
+                            <span>Join Meeting</span>
+                            <LuExternalLink size={13} />
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {session.status === "scheduled" && (
+                      <div className="cal-session-footer">
+                        <button
+                          type="button"
+                          className="cal-btn-outline cal-btn-outline--danger"
+                          onClick={() =>
+                            setConfirmAction({
+                              sessionId: session._id,
+                              action: "cancel",
+                            })
+                          }
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          className="cal-btn-outline"
+                          onClick={() => handleEdit(session)}
+                        >
+                          <LuPencil size={13} />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cal-btn-primary"
+                          onClick={() =>
+                            setConfirmAction({
+                              sessionId: session._id,
+                              action: "complete",
+                            })
+                          }
+                        >
+                          <LuCircleCheck size={14} />
+                          <span>Mark Completed</span>
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           )}
+        </div>
 
-          <label htmlFor="title">Session Title</label>
-          <input
-            id="title"
-            name="title"
-            value={formData.title}
-            onChange={handleFormChange}
-            maxLength={150}
-            required
-          />
+        {/* Right: Schedule / Edit Session Card */}
+        <aside className="cal-form-card" aria-label="Schedule a session">
+          <div className="cal-form-head">
+            <div>
+              <h2 className="cal-form-title">
+                {editingSessionId ? "Edit Session" : "Schedule a Session"}
+              </h2>
+              <p className="cal-form-sub">
+                Book a confirmed session with an exchange partner.
+              </p>
+            </div>
+            <span className="cal-form-badge">
+              <LuCalendarPlus size={17} />
+            </span>
+          </div>
 
-          <label htmlFor="description">Description</label>
-          <textarea
-            id="description"
-            name="description"
-            value={formData.description}
-            onChange={handleFormChange}
-          />
+          <form onSubmit={handleSubmit} className="cal-form">
+            {!editingSessionId && (
+              <div className="cal-field">
+                <div className="cal-label-row">
+                  <label htmlFor="exchangeRequest" className="cal-label">
+                    Select Exchange Partner &amp; Skill
+                  </label>
+                  <span className="cal-label-tag">Active Swap</span>
+                </div>
 
-          <label htmlFor="startTime">Start Time</label>
-          <input
-            id="startTime"
-            name="startTime"
-            type="datetime-local"
-            value={formData.startTime}
-            onChange={handleFormChange}
-            required
-          />
+                <select
+                  id="exchangeRequest"
+                  name="exchangeRequest"
+                  className="cal-select"
+                  value={formData.exchangeRequest}
+                  onChange={handleFormChange}
+                  required
+                >
+                  <option value="">Select an exchange</option>
+                  {acceptedExchanges.map((exchange) => {
+                    const partner = getOtherParticipant(exchange);
+                    return (
+                      <option key={exchange._id} value={exchange._id}>
+                        {partner?.name || "Member"} —{" "}
+                        {exchange.skillOffered?.name || "Skill"} ↔{" "}
+                        {exchange.skillRequested?.name || "Skill"}
+                      </option>
+                    );
+                  })}
+                </select>
 
-          <label htmlFor="endTime">End Time</label>
-          <input
-            id="endTime"
-            name="endTime"
-            type="datetime-local"
-            value={formData.endTime}
-            onChange={handleFormChange}
-            required
-          />
-
-          <label htmlFor="meetingLink">Meeting Link</label>
-          <input
-            id="meetingLink"
-            name="meetingLink"
-            type="url"
-            value={formData.meetingLink}
-            onChange={handleFormChange}
-            placeholder="https://meet.google.com/..."
-          />
-
-          <button
-            type="submit"
-            disabled={
-              saving ||
-              (!editingSessionId && acceptedExchanges.length === 0)
-            }
-          >
-            {saving
-              ? "Saving..."
-              : editingSessionId
-                ? "Update Session"
-                : "Schedule Session"}
-          </button>
-
-          {editingSessionId && (
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              disabled={saving}
-            >
-              Cancel Editing
-            </button>
-          )}
-        </form>
-      </section>
-
-      <hr />
-
-      {/* Session List */}
-      <section>
-        <h2>My Sessions</h2>
-
-        <label htmlFor="sessionFilter">Filter by status</label>
-
-        <select
-          id="sessionFilter"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="all">All Sessions</option>
-          <option value="scheduled">Scheduled</option>
-          <option value="completed">Completed</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
-
-        {filteredSessions.length === 0 ? (
-          <p>No sessions found.</p>
-        ) : (
-          filteredSessions.map((session) => {
-            const partner = getSessionPartner(session);
-
-            return (
-              <article
-                key={session._id}
-                style={{
-                  border: "1px solid #ccc",
-                  padding: "16px",
-                  margin: "12px 0",
-                }}
-              >
-                <h3>{session.title}</h3>
-
-                <p>
-                  <strong>With:</strong>{" "}
-                  {partner?.name || "Member"}
-                </p>
-
-                <p>{session.description}</p>
-
-                <p>
-                  <strong>Start:</strong>{" "}
-                  {new Date(session.startTime).toLocaleString()}
-                </p>
-
-                <p>
-                  <strong>End:</strong>{" "}
-                  {new Date(session.endTime).toLocaleString()}
-                </p>
-
-                <p>
-                  <strong>Status:</strong> {session.status}
-                </p>
-
-                {session.meetingLink && (
-                  <p>
-                    <a
-                      href={session.meetingLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Join Meeting
-                    </a>
+                {acceptedExchanges.length === 0 && (
+                  <p className="cal-form-sub">
+                    No accepted exchanges available. Accept an exchange first.
                   </p>
                 )}
+              </div>
+            )}
 
-                {session.status === "scheduled" && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(session)}
-                    >
-                      Edit
-                    </button>
+            <div className="cal-field">
+              <label htmlFor="title" className="cal-label">
+                Session Title
+              </label>
+              <input
+                id="title"
+                name="title"
+                className="cal-input"
+                placeholder="Python Basics & FastAPI Setup"
+                value={formData.title}
+                onChange={handleFormChange}
+                maxLength={150}
+                required
+              />
+            </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCancelSession(session._id)
-                      }
-                    >
-                      Cancel Session
-                    </button>
+            <div className="cal-field">
+              <label htmlFor="description" className="cal-label">
+                Session Agenda &amp; Notes
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                className="cal-textarea"
+                placeholder="What topics or exercises will you cover during this session?"
+                value={formData.description}
+                onChange={handleFormChange}
+              />
+            </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCompleteSession(session._id)
-                      }
-                    >
-                      Mark Completed
-                    </button>
-                  </>
-                )}
-              </article>
-            );
-          })
-        )}
-      </section>
+            <div className="cal-time-row">
+              <div className="cal-field">
+                <label htmlFor="startTime" className="cal-label">
+                  Start Time
+                </label>
+                <input
+                  id="startTime"
+                  name="startTime"
+                  type="datetime-local"
+                  className="cal-input"
+                  value={formData.startTime}
+                  onChange={handleFormChange}
+                  required
+                />
+              </div>
+
+              <div className="cal-field">
+                <label htmlFor="endTime" className="cal-label">
+                  End Time
+                </label>
+                <input
+                  id="endTime"
+                  name="endTime"
+                  type="datetime-local"
+                  className="cal-input"
+                  value={formData.endTime}
+                  onChange={handleFormChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="cal-field">
+              <label htmlFor="meetingLink" className="cal-label">
+                Video Meeting Link
+              </label>
+              <input
+                id="meetingLink"
+                name="meetingLink"
+                type="url"
+                className="cal-input"
+                value={formData.meetingLink}
+                onChange={handleFormChange}
+                placeholder="https://meet.google.com/..."
+              />
+            </div>
+
+            <div className="cal-tz-note">
+              <LuGlobe size={14} />
+              <span>Times are shown in your local timezone.</span>
+            </div>
+
+            <button
+              type="submit"
+              className="cal-btn-primary"
+              style={{ height: 42, width: "100%", fontSize: 13.5 }}
+              disabled={
+                saving || (!editingSessionId && acceptedExchanges.length === 0)
+              }
+            >
+              <LuCalendarPlus size={15} />
+              <span>
+                {saving
+                  ? "Saving..."
+                  : editingSessionId
+                  ? "Update Session"
+                  : "Schedule Session"}
+              </span>
+            </button>
+
+            {editingSessionId && (
+              <button
+                type="button"
+                className="cal-btn-outline"
+                style={{ width: "100%", justifyContent: "center" }}
+                onClick={handleCancelEdit}
+                disabled={saving}
+              >
+                Cancel Editing
+              </button>
+            )}
+          </form>
+        </aside>
+      </div>
+
+      {/* Confirmation Modal */}
+      {confirmAction && (
+        <div
+          className="cal-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setConfirmAction(null)}
+        >
+          <div
+            className="cal-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="cal-modal-title">
+              {confirmAction.action === "complete"
+                ? "Mark Session Completed?"
+                : "Cancel Session?"}
+            </h3>
+            <p className="cal-modal-text">
+              {confirmAction.action === "complete"
+                ? "Confirm that this 1-on-1 skill exchange session has been completed."
+                : "Are you sure you want to cancel this scheduled session?"}
+            </p>
+            <div className="cal-modal-actions">
+              <button
+                type="button"
+                className="cal-btn-outline"
+                onClick={() => setConfirmAction(null)}
+              >
+                Keep
+              </button>
+              <button
+                type="button"
+                className={
+                  confirmAction.action === "complete"
+                    ? "cal-btn-primary"
+                    : "cal-btn-outline cal-btn-outline--danger"
+                }
+                onClick={executeSessionAction}
+              >
+                {confirmAction.action === "complete"
+                  ? "Mark Completed"
+                  : "Cancel Session"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
