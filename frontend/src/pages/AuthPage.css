@@ -173,6 +173,21 @@
   background: radial-gradient(circle, rgba(217, 119, 6, 0.1), transparent 70%);
 }
 
+.auth-theme-corner {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 5;
+}
+
+[data-theme="dark"] .auth-form-panel {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 65% 55% at 92% 8%, rgba(20, 184, 166, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 8% 92%, rgba(245, 158, 11, 0.12), transparent 65%),
+    radial-gradient(rgba(148, 163, 184, 0.16) 1.5px, transparent 1.5px);
+}
+
 .auth-card {
   position: relative;
   z-index: 1;
@@ -187,8 +202,8 @@
 }
 
 .auth-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
 }
 
 .auth-eyebrow {
@@ -477,23 +492,52 @@
 @media (max-width: 960px) {
   .auth-split-page {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
   .auth-brand-panel {
-    padding: 32px 24px;
+    padding: 20px 20px;
+    gap: 10px;
   }
 
-  .auth-brand-illustration {
+  .auth-brand-title {
+    font-size: clamp(20px, 5vw, 26px);
+    margin-bottom: 0;
+  }
+
+  .auth-brand-subtitle,
+  .auth-brand-pills,
+  .auth-brand-illustration,
+  .auth-brand-footer {
     display: none;
+  }
+
+  .auth-form-panel {
+    padding: 64px 20px 32px;
+    align-items: flex-start;
+  }
+
+  .auth-theme-corner {
+    top: 14px;
+    right: 16px;
   }
 }
 
 @media (max-width: 520px) {
+  .auth-form-panel {
+    padding: 58px 14px 28px;
+  }
+
   .auth-field-row {
     grid-template-columns: 1fr;
   }
 
   .auth-card {
-    padding: 24px 20px;
+    padding: 22px 16px;
+    border-radius: 14px;
+  }
+
+  .auth-card-title {
+    font-size: 22px;
   }
 }

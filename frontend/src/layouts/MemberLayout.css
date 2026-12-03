@@ -242,13 +242,29 @@
 }
 
 @media (max-width: 640px) {
-  .member-nav-inner,
+  .member-nav-inner {
+    height: 60px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
   .member-footer-inner {
-    padding: 0 16px;
+    padding: 0 14px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .member-footer-links {
+    flex-wrap: wrap;
+    gap: 14px;
   }
 
   .member-main {
-    padding: 20px 16px 36px;
+    padding: 18px 14px 32px;
+  }
+
+  .member-nav-right {
+    gap: 8px;
   }
 
   .member-profile-icon-btn {

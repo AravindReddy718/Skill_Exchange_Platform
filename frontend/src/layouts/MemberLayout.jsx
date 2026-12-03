@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { LuLogOut, LuMenu, LuUser, LuX } from "react-icons/lu";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "../components/ThemeToggle";
 import "./MemberLayout.css";
 
 const MEMBER_LINKS = [
@@ -55,6 +56,8 @@ export default function MemberLayout() {
           </nav>
 
           <div className="member-nav-right">
+            <ThemeToggle />
+
             <Link to="/member/profile" className="member-user-chip">
               <span className="member-user-avatar">
                 {user?.profilePicture ? (

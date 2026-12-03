@@ -69,13 +69,13 @@
 .disc-alert--error {
   background: var(--danger-soft);
   color: var(--danger);
-  border: 1px solid #fecaca;
+  border: 1px solid rgba(220, 38, 38, 0.35);
 }
 
 .disc-alert--success {
   background: var(--accent-mint-soft);
   color: var(--accent-primary);
-  border: 1px solid #99f6e4;
+  border: 1px solid rgba(13, 148, 136, 0.35);
 }
 
 /* ── Featured Best Match Card ────────────────────────────────────────────── */
@@ -260,7 +260,7 @@
 
 /* Right Score Sub-Panel */
 .disc-score-panel {
-  background: #f8fafc;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 20px;
@@ -374,7 +374,7 @@
 .disc-request-btn--sent:disabled {
   background: var(--accent-mint-soft);
   color: var(--accent-primary);
-  border: 1px solid #99f6e4;
+  border: 1px solid rgba(13, 148, 136, 0.35);
   opacity: 1;
   cursor: default;
 }
@@ -476,7 +476,7 @@
 .disc-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: #cbd5e1;
+  border-color: var(--text-muted);
 }
 
 .disc-card-top {
@@ -503,7 +503,7 @@
   gap: 10px;
   padding: 8px 12px;
   border-radius: 9px;
-  background: #f8fafc;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-color);
   font-size: 12px;
   color: var(--text-secondary);
@@ -680,6 +680,15 @@
 }
 
 @media (max-width: 560px) {
+  .disc-featured-card {
+    padding: 18px 16px;
+    gap: 18px;
+  }
+
+  .disc-score-panel {
+    padding: 16px;
+  }
+
   .disc-swap-row {
     grid-template-columns: 1fr;
   }
@@ -687,5 +696,14 @@
   .disc-swap-arrow {
     margin: 0 auto;
     transform: rotate(90deg);
+  }
+
+  .disc-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .disc-modal-actions > button {
+    width: 100%;
+    justify-content: center;
   }
 }
