@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../../models/User.js";
@@ -10,34 +10,31 @@ const ensureJwtSecret = () => {
   }
 };
 
+
 const sendOtpEmail = async (toEmail, userName, otp, purpose = "login") => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.warn(
-      `[${purpose.toUpperCase()}] EMAIL_USER/EMAIL_PASS not configured in .env. OTP for ${toEmail}: ${otp}`
-    );
-    return false;
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is not configured.");
   }
 
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS.replace(/\s+/g, ""),
-    },
-  });
+  const resend = new Resend(process.env.RESEND_API_KEY);
 
   const isReset = purpose === "reset";
+
   const subject = isReset
     ? "SkillSwap Password Reset Code"
     : "Your SkillSwap Verification Code";
-  const heading = isReset ? "Reset Your Password" : "SkillSwap Verification";
+
+  const heading = isReset
+    ? "Reset Your Password"
+    : "SkillSwap Verification";
+
   const description = isReset
     ? "Use the verification code below to reset your password:"
     : "Use the verification code below to complete your sign-in:";
 
-  await transporter.sendMail({
-    from: `"SkillSwap Security" <${process.env.EMAIL_USER}>`,
-    to: toEmail,
+  const { data, error } = await resend.emails.send({
+    from: "SkillSwap Security <onboarding@resend.dev>",
+    to: [toEmail],
     subject,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
@@ -52,8 +49,16 @@ const sendOtpEmail = async (toEmail, userName, otp, purpose = "login") => {
     `,
   });
 
+  if (error) {
+    console.error("Resend email error:", error);
+    throw new Error("Failed to send verification email.");
+  }
+
+  console.log("OTP email sent successfully:", data?.id);
+
   return true;
 };
+
 
 const generateAndSaveOtp = async (user, purpose = "login") => {
   const otp = crypto.randomInt(100000, 999999).toString();
