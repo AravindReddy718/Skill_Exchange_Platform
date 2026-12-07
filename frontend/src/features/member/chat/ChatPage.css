@@ -467,6 +467,51 @@
   font-size: 13.5px;
 }
 
+[data-theme="dark"] .chat-sidebar {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .chat-conv-item {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .chat-conv-item:hover {
+  background: var(--bg-surface);
+}
+
+[data-theme="dark"] .chat-conv-item.active {
+  background: var(--accent-mint-soft);
+}
+
+[data-theme="dark"] .chat-thread {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .chat-thread-head,
+[data-theme="dark"] .chat-composer {
+  background: var(--bg-surface);
+}
+
+[data-theme="dark"] .chat-msg-bubble {
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .chat-msg-row--own .chat-msg-bubble {
+  background: var(--bg-elevated);
+  border-color: var(--accent-mint-border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .chat-msg-row--own .chat-msg-meta {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .chat-schedule-link,
+[data-theme="dark"] .chat-back-btn {
+  background: var(--bg-elevated);
+}
+
 @media (max-width: 820px) {
   .chat-page {
     gap: 10px;

@@ -10,6 +10,12 @@ import {
 import { io } from "socket.io-client";
 import api from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
+import {
+  getSessionExpiresAt,
+  getStoredToken,
+  isSessionExpired,
+  notifySessionExpired,
+} from "../../../utils/session";
 import "./ChatPage.css";
 
 const API_URL =
@@ -112,8 +118,12 @@ function ChatPage() {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = getStoredToken();
     if (!token || !user?._id) return undefined;
+    if (isSessionExpired(token)) {
+      notifySessionExpired({ markExpired: getSessionExpiresAt(token) !== null });
+      return undefined;
+    }
 
     const socket = io(SOCKET_URL, {
       auth: { token },
@@ -143,6 +153,14 @@ function ChatPage() {
 
     socket.on("connect_error", (err) => {
       setConnected(false);
+      if (
+        err.message === "Invalid or expired token." ||
+        err.message === "Authentication required." ||
+        err.message === "Invalid token payload."
+      ) {
+        notifySessionExpired();
+        return;
+      }
       setError(err.message || "Chat connection failed");
     });
 

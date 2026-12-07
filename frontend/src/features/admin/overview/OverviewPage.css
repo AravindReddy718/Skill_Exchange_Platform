@@ -320,6 +320,30 @@
   border-color: var(--accent-primary);
 }
 
+[data-theme="dark"] .overview-refresh-btn,
+[data-theme="dark"] .queue-action-link {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .queue-item {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .queue-item:hover {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .queue-action-link:hover {
+  background: var(--accent-btn-bg);
+  border-color: var(--accent-btn-bg);
+  color: var(--accent-btn-text);
+}
+
+[data-theme="dark"] .legend-dot--amber {
+  background-color: #38bdf8;
+}
+
 @media (max-width: 1100px) {
   .overview-kpi-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));

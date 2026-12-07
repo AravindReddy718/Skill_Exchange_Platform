@@ -179,8 +179,8 @@
   width: 92px;
   height: 92px;
   border-radius: 999px;
-  background: #a7f3d0;
-  color: #064e3b;
+  background: var(--avatar-mint-bg);
+  color: var(--avatar-mint-text);
   font-size: 28px;
   font-weight: 800;
   display: flex;
@@ -245,9 +245,9 @@
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: var(--accent-primary);
+  background: var(--accent-btn-bg);
   color: #ffffff;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--bg-surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -365,8 +365,8 @@
   gap: 12px;
   padding: 11px 14px;
   border-radius: 10px;
-  border: 1px solid #d1fae5;
-  background: #f0fdfa;
+  border: 1px solid var(--accent-mint-border);
+  background: var(--accent-mint-soft);
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
 
@@ -471,8 +471,8 @@
   gap: 6px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #eef2ff;
-  color: #1e293b;
+  background: var(--indigo-soft);
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -583,6 +583,8 @@
   padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 12px;
   text-transform: capitalize;
@@ -602,6 +604,7 @@
   border-radius: 999px;
   border: 1px solid var(--border-color);
   background: var(--bg-elevated);
+  color: var(--text-primary);
   font-size: 12.5px;
   font-weight: 600;
   text-transform: capitalize;
@@ -741,6 +744,43 @@
   margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+[data-theme="dark"] .profile-summary-card,
+[data-theme="dark"] .profile-card:first-of-type {
+  border-top: 3px solid var(--accent-btn-bg);
+}
+
+[data-theme="dark"] .profile-skill-row {
+  background: var(--bg-inset);
+  border-color: var(--accent-mint-border);
+}
+
+[data-theme="dark"] .profile-skill-row--learn,
+[data-theme="dark"] .profile-avail-day,
+[data-theme="dark"] .profile-verif-item,
+[data-theme="dark"] .profile-security-row,
+[data-theme="dark"] .profile-info-banner,
+[data-theme="dark"] .profile-photo-editor,
+[data-theme="dark"] .profile-checklist-box,
+[data-theme="dark"] .profile-slot-editor-card {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .profile-check-item {
+  background: var(--bg-surface);
+}
+
+[data-theme="dark"] .profile-slot-pill {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-btn-secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-color);
 }
 
 @media (max-width: 900px) {

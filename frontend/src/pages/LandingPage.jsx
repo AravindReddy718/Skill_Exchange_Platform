@@ -373,17 +373,20 @@ export default function LandingPage() {
       <footer className="landing-footer">
         <div className="landing-container landing-footer-inner">
           <span className="landing-footer-brand">SkillSwap</span>
-          <div className="landing-footer-links">
+          <nav className="landing-footer-links" aria-label="Footer navigation">
             <a href="#how-it-works" className="landing-footer-link">
               About
             </a>
-            <a href="#browse" className="landing-footer-link">
-              Privacy
-            </a>
-            <a href="#connect" className="landing-footer-link">
-              Terms
-            </a>
-          </div>
+            <Link to="/terms" className="landing-footer-link">
+              Terms and Conditions
+            </Link>
+            <Link to="/privacy" className="landing-footer-link">
+              Privacy Policy
+            </Link>
+            <Link to="/cookies" className="landing-footer-link">
+              Cookie Policy
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

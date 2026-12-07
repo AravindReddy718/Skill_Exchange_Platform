@@ -20,16 +20,20 @@ import "./OverviewPage.css";
 function OverviewPage() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const gridStroke = isDark ? "#243045" : "#e2e8f0";
+  const gridStroke = isDark ? "#344256" : "#e2e8f0";
   const mutedTick = isDark ? "#94a3b8" : "#64748b";
-  const primaryTick = isDark ? "#f1f5f9" : "#0f172a";
+  const primaryTick = isDark ? "#f8fafc" : "#0f172a";
+  const tealBarFill = isDark ? "#e58a16" : "#0d9488";
+  const amberBarFill = isDark ? "#38bdf8" : "#d97706";
   const chartTooltipStyle = {
-    backgroundColor: isDark ? "#111827" : "#ffffff",
+    backgroundColor: isDark ? "#1d2a3a" : "#ffffff",
     border: `1px solid ${gridStroke}`,
     borderRadius: "10px",
     fontSize: "13px",
     color: primaryTick,
-    boxShadow: "0 8px 24px -4px rgba(15, 23, 42, 0.18)",
+    boxShadow: isDark
+      ? "0 10px 26px rgba(7, 12, 22, 0.45)"
+      : "0 8px 24px -4px rgba(15, 23, 42, 0.18)",
   };
 
   const [data, setData] = useState(null);
@@ -217,14 +221,14 @@ function OverviewPage() {
                 <Bar
                   dataKey="exchanges"
                   name="Exchanges"
-                  fill="#0d9488"
+                  fill={tealBarFill}
                   radius={[6, 6, 0, 0]}
                   maxBarSize={28}
                 />
                 <Bar
                   dataKey="completedSessions"
                   name="Completed Sessions"
-                  fill="#d97706"
+                  fill={amberBarFill}
                   radius={[6, 6, 0, 0]}
                   maxBarSize={28}
                 />
@@ -268,7 +272,7 @@ function OverviewPage() {
                   <Bar
                     dataKey="count"
                     name="Members"
-                    fill="#0d9488"
+                    fill={tealBarFill}
                     radius={[0, 6, 6, 0]}
                     maxBarSize={22}
                   />

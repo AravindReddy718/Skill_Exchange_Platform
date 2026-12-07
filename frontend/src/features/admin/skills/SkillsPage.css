@@ -136,8 +136,8 @@
 .skills-taxonomy-pill {
   font-size: 12px;
   font-weight: 600;
-  color: #4338ca;
-  background: #eef2ff;
+  color: var(--indigo-text);
+  background: var(--indigo-soft);
   padding: 2px 10px;
   border-radius: 999px;
 }
@@ -406,8 +406,8 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
 }
 
 .skill-status-pill {
@@ -485,6 +485,28 @@
   gap: 8px;
   font-size: 13px;
   color: var(--text-primary);
+}
+
+[data-theme="dark"] .category-card {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .category-card:hover {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .skills-segmented {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .skills-refresh-btn,
+[data-theme="dark"] .category-edit-btn {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .skills-table th {
+  background: var(--bg-secondary);
 }
 
 @media (max-width: 1100px) {

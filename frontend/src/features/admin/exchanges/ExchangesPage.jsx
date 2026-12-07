@@ -425,7 +425,7 @@ function ExchangesPage() {
         </div>
 
         <div className="exchanges-info-strip">
-          <LuInfo size={14} color="#0d9488" />
+          <LuInfo size={14} color="var(--accent-primary)" />
           <span>
             Force-cancelling an exchange automatically cancels its linked scheduled sessions.
           </span>

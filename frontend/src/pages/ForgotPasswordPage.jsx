@@ -8,6 +8,7 @@ import {
   LuKeyRound,
 } from "react-icons/lu";
 import api from "../services/api";
+import ThemeToggle from "../components/ThemeToggle";
 import signupHeroImg from "../assets/signup-hero.png";
 import "./AuthPage.css";
 
@@ -198,6 +199,9 @@ function ForgotPasswordPage() {
       </aside>
 
       <main className="auth-form-panel">
+        <div className="auth-theme-corner">
+          <ThemeToggle />
+        </div>
         <div className="auth-card">
           <div className="auth-eyebrow">
             <span className="auth-eyebrow-badge">

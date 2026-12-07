@@ -316,19 +316,19 @@
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
   white-space: nowrap;
 }
 
 .moderation-target-pill--post {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--info-soft);
+  color: var(--info-text);
 }
 
 .moderation-target-pill--comment {
-  background: #f5f3ff;
-  color: #6d28d9;
+  background: var(--violet-soft);
+  color: var(--violet-text);
 }
 
 .moderation-target-pill--user {
@@ -347,8 +347,8 @@
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--sky-soft);
+  color: var(--sky-text);
   font-size: 12px;
   font-weight: 700;
   display: inline-flex;
@@ -435,8 +435,8 @@
 }
 
 .moderation-status-pill--reviewed {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--info-soft);
+  color: var(--info-text);
 }
 
 .moderation-status-pill--resolved {
@@ -494,7 +494,7 @@
 }
 
 .moderation-action-btn--dismiss:hover:not(:disabled) {
-  background: #e2e8f0;
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
@@ -516,7 +516,8 @@
 }
 
 .moderation-action-btn--suspend:hover:not(:disabled) {
-  background: #fee2e2;
+  background: var(--danger);
+  color: #ffffff;
 }
 
 .moderation-closed-pill {
@@ -573,8 +574,8 @@
 
 /* ── Bottom Protocol Banner ───────────────────────────────────────────────── */
 .moderation-protocol-banner {
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  background: var(--info-soft);
+  border: 1px solid var(--info-border);
   border-radius: var(--radius-lg);
   padding: 16px 20px;
   display: flex;
@@ -588,7 +589,7 @@
 .moderation-protocol-banner:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: #7dd3fc;
+  border-color: var(--accent-primary);
 }
 
 .moderation-protocol-left {
@@ -684,6 +685,28 @@
 }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
+[data-theme="dark"] .moderation-tabs {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .moderation-type-select-wrap {
+  background: var(--bg-input);
+}
+
+[data-theme="dark"] .moderation-refresh-btn,
+[data-theme="dark"] .moderation-action-btn--dismiss {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .moderation-table thead th {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .moderation-protocol-banner {
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+}
+
 @media (max-width: 1100px) {
   .moderation-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));

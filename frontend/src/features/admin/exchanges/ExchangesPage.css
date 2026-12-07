@@ -248,8 +248,8 @@
 }
 
 .ex-avatar--alt {
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
 }
 
 .ex-user-name {
@@ -302,8 +302,8 @@
 
 .ex-status-pill--cancelled,
 .ex-status-pill--rejected {
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
 }
 
 .ex-cancel-btn {
@@ -349,6 +349,27 @@
   color: var(--text-secondary);
   flex-wrap: wrap;
   gap: 10px;
+}
+
+[data-theme="dark"] .exchanges-view-switch {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .exchanges-status-tab:not(.active):hover {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .exchanges-refresh-btn {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .exchanges-table th,
+[data-theme="dark"] .exchanges-info-strip {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .ex-swap-pill {
+  background: var(--bg-inset);
 }
 
 @media (max-width: 640px) {

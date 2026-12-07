@@ -8,7 +8,7 @@ export function CodingIllustration({ size = 76 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="80" height="80" rx="16" fill="#D5F0EA" />
+      <rect width="80" height="80" rx="16" fill="var(--accent-mint-soft)" />
       {/* Shoulders */}
       <path
         d="M18 68C18 55.8497 27.8497 46 40 46C52.1503 46 62 55.8497 62 68"
@@ -55,7 +55,7 @@ export function MusicIllustration({ size = 76 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="80" height="80" rx="16" fill="#FCEFD4" />
+      <rect width="80" height="80" rx="16" fill="var(--accent-amber-soft)" />
       {/* Shoulders */}
       <path
         d="M18 68C18 55.8497 27.8497 46 40 46C52.1503 46 62 55.8497 62 68"
@@ -110,7 +110,7 @@ export function AlexAvatar({ size = 40 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="44" height="44" rx="10" fill="#E6F6F3" />
+      <rect width="44" height="44" rx="10" fill="var(--accent-mint-soft)" />
       <path
         d="M10 40C10 32.8203 15.3726 27 22 27C28.6274 27 34 32.8203 34 40"
         fill="#0D9488"
@@ -142,7 +142,7 @@ export function SarahAvatar({ size = 40 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="44" height="44" rx="10" fill="#FFF7E6" />
+      <rect width="44" height="44" rx="10" fill="var(--accent-amber-soft)" />
       <path
         d="M10 40C10 32.8203 15.3726 27 22 27C28.6274 27 34 32.8203 34 40"
         fill="#D97706"
@@ -174,7 +174,7 @@ export function AlexVideoIllustration({ size = 112 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="120" height="120" rx="20" fill="#E6F6F3" />
+      <rect width="120" height="120" rx="20" fill="var(--accent-mint-soft)" />
       {/* Desk */}
       <rect x="14" y="92" width="92" height="8" rx="4" fill="#CBD5E1" />
       {/* Body */}
@@ -220,7 +220,7 @@ export function SarahVideoIllustration({ size = 112 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="120" height="120" rx="20" fill="#FFF7E6" />
+      <rect width="120" height="120" rx="20" fill="var(--accent-amber-soft)" />
       {/* Desk */}
       <rect x="14" y="92" width="92" height="8" rx="4" fill="#CBD5E1" />
       {/* Hair back */}
