@@ -15,7 +15,7 @@ const socketAuthMiddleware = async (socket, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (!decoded.id) {
+    if (!decoded.id || decoded.purpose) {
       return next(new Error("Invalid token payload."));
     }
 

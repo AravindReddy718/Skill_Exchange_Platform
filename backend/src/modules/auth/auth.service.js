@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../../models/User.js";
 
+const AUTH_SESSION_TTL_SECONDS = 3 * 60 * 60; // 3 hours (10,800 seconds)
+
 const ensureJwtSecret = () => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not configured.");
@@ -94,7 +96,7 @@ const issueAuthResponse = (user) => {
   const token = jwt.sign(
     { id: user._id, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+    { expiresIn: AUTH_SESSION_TTL_SECONDS }
   );
 
   return {

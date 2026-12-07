@@ -4,6 +4,7 @@ import { LuArrowRight, LuEye, LuEyeOff, LuLock } from "react-icons/lu";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider, isFirebaseConfigured } from "../firebase";
 import { useAuth } from "../context/AuthContext";
+import { SESSION_EXPIRED_MESSAGE } from "../utils/session";
 import OtpVerification from "../components/OtpVerification";
 import SetupPassword from "../components/SetupPassword";
 import ThemeToggle from "../components/ThemeToggle";
@@ -22,7 +23,14 @@ function LoginPage() {
   const [twoFactorState, setTwoFactorState] = useState(null);
   const [setupPasswordUser, setSetupPasswordUser] = useState(null);
 
-  const { login, googleLogin, completeAuthSession, updateUser } = useAuth();
+  const {
+    login,
+    googleLogin,
+    completeAuthSession,
+    updateUser,
+    sessionExpired,
+    clearSessionExpiredNotice,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const successMessage = location.state?.message || "";
@@ -46,6 +54,7 @@ function LoginPage() {
     e.preventDefault();
     setError("");
     setInfoNote("");
+    clearSessionExpiredNotice();
     setSubmitting(true);
 
     try {
@@ -72,6 +81,7 @@ function LoginPage() {
   const handleGoogleSignIn = async () => {
     setError("");
     setInfoNote("");
+    clearSessionExpiredNotice();
 
     if (!isFirebaseConfigured || !auth || !googleProvider) {
       setError(
@@ -196,6 +206,11 @@ function LoginPage() {
                 Welcome back to SkillSwap. Sign in to continue.
               </p>
 
+          {sessionExpired && !error && (
+            <p role="alert" className="auth-error">
+              {SESSION_EXPIRED_MESSAGE}
+            </p>
+          )}
           {successMessage && (
             <p role="status" className="auth-success">
               {successMessage}
@@ -262,7 +277,7 @@ function LoginPage() {
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
               />
-              <span>Remember me for 30 days</span>
+              <span>Keep me signed in for this 3-hour session</span>
             </label>
 
             {error && (

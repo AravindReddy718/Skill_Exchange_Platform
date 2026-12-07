@@ -42,7 +42,7 @@ const authMiddleware = async (req, res, next) => {
       throw error;
     }
 
-    if (!decoded.id) {
+    if (!decoded.id || decoded.purpose) {
       return res.status(401).json({
         message: "Invalid token payload.",
       });

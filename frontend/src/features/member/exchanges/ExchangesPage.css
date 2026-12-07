@@ -386,6 +386,27 @@
   color: var(--text-secondary);
 }
 
+[data-theme="dark"] .exch-swap-strip,
+[data-theme="dark"] .exch-quote-box {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .exch-seg-tabs {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .exch-seg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--accent-primary);
+}
+
+[data-theme="dark"] .exch-refresh-btn,
+[data-theme="dark"] .exch-btn-reject,
+[data-theme="dark"] .exch-filter-pill:not(.active) {
+  background: var(--bg-elevated);
+}
+
 @media (max-width: 640px) {
   .exch-swap-strip {
     grid-template-columns: 1fr;

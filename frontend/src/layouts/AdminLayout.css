@@ -59,21 +59,34 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
+  border: 1px solid transparent;
   font-size: 14px;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .admin-nav-link:hover {
-  background-color: var(--bg-page);
+  background-color: var(--bg-elevated);
   color: var(--text-primary);
 }
 
 .admin-nav-link.active {
   background-color: var(--accent-mint-soft);
+  border-color: var(--accent-mint-border);
   color: var(--accent-primary);
   font-weight: 600;
+}
+
+[data-theme="dark"] .admin-sidebar,
+[data-theme="dark"] .admin-header {
+  background-color: var(--bg-secondary);
+}
+
+[data-theme="dark"] .admin-logout-btn,
+[data-theme="dark"] .admin-menu-btn,
+[data-theme="dark"] .admin-profile-btn {
+  background-color: var(--bg-elevated);
 }
 
 .admin-nav-icon {
@@ -127,7 +140,7 @@
 .admin-logout-btn:hover {
   background: var(--danger-soft);
   color: var(--danger);
-  border-color: #fecaca;
+  border-color: var(--danger-border);
 }
 
 .admin-main {
@@ -355,7 +368,7 @@
 .admin-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--modal-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;

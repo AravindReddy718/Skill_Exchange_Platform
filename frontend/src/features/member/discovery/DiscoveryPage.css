@@ -52,8 +52,8 @@
   gap: 7px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--sky-soft);
+  color: var(--sky-text);
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -191,13 +191,13 @@
 .disc-swap-box {
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid #d1fae5;
-  background: #f0fdfa;
+  border: 1px solid var(--accent-mint-border);
+  background: var(--accent-mint-soft);
 }
 
 .disc-swap-box--teach {
-  border-color: #fde68a;
-  background: #fffbeb;
+  border-color: var(--accent-amber-border);
+  background: var(--accent-amber-soft);
 }
 
 .disc-swap-label {
@@ -251,8 +251,8 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #eff6ff;
-  color: #1e40af;
+  background: var(--info-soft);
+  color: var(--info-text);
   font-size: 12px;
   font-weight: 600;
   text-transform: capitalize;
@@ -325,7 +325,7 @@
 .disc-bar-track {
   height: 6px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--bg-subtle);
   overflow: hidden;
 }
 
@@ -544,7 +544,7 @@
 .disc-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--modal-backdrop);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -667,6 +667,36 @@
   padding: 40px 24px;
   text-align: center;
   color: var(--text-secondary);
+}
+
+[data-theme="dark"] .disc-score-panel,
+[data-theme="dark"] .disc-mini-stats,
+[data-theme="dark"] .disc-reciprocal-note {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .disc-swap-box {
+  background: var(--bg-inset);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+[data-theme="dark"] .disc-swap-box .disc-swap-label {
+  color: var(--success);
+}
+
+[data-theme="dark"] .disc-swap-box--teach {
+  background: var(--bg-inset);
+  border-color: var(--accent-amber-border);
+}
+
+[data-theme="dark"] .disc-swap-box--teach .disc-swap-label {
+  color: var(--accent-amber);
+}
+
+[data-theme="dark"] .disc-btn-secondary,
+[data-theme="dark"] .disc-cat-pill:not(.active) {
+  background: var(--bg-elevated);
 }
 
 @media (max-width: 960px) {

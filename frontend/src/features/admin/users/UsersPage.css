@@ -292,14 +292,14 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
   text-transform: capitalize;
 }
 
 .role-pill--admin {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--sky-soft);
+  color: var(--sky-text);
 }
 
 .status-pill {
@@ -496,7 +496,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--modal-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -533,6 +533,34 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 4px;
+}
+
+[data-theme="dark"] .users-segmented {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .users-seg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--accent-primary);
+}
+
+[data-theme="dark"] .users-export-btn,
+[data-theme="dark"] .users-banner-link,
+[data-theme="dark"] .page-btn:not(.active),
+[data-theme="dark"] .btn-suspend {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .users-table th {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .users-table tbody tr:hover {
+  background-color: var(--bg-elevated);
+}
+
+[data-theme="dark"] .protected-pill {
+  background: var(--bg-inset);
 }
 
 @media (max-width: 1100px) {

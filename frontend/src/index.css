@@ -2,10 +2,16 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   --bg-page: #f7f8fa;
+  --bg-secondary: #ffffff;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
   --bg-elevated: #f8fafc;
+  --bg-inset: #f8fafc;
+  --bg-input: #ffffff;
+  --bg-hover: #e2e8f0;
   --border-color: #e2e8f0;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
@@ -13,11 +19,31 @@
   --accent-primary-hover: #0f766e;
   --accent-btn-bg: #0d9488;
   --accent-btn-hover: #0f766e;
+  --accent-btn-text: #ffffff;
   --accent-mint-soft: #e6f6f3;
+  --accent-mint-border: #d1fae5;
   --accent-amber: #d97706;
   --accent-amber-soft: #fff7e6;
+  --accent-amber-border: #fde68a;
+  --success: #0d9488;
+  --success-soft: #e6f6f3;
+  --success-border: rgba(13, 148, 136, 0.35);
+  --info-soft: #eff6ff;
+  --info-text: #1d4ed8;
+  --info-border: #bae6fd;
+  --indigo-soft: #eef2ff;
+  --indigo-text: #4338ca;
+  --sky-soft: #e0f2fe;
+  --sky-text: #0369a1;
+  --violet-soft: #f5f3ff;
+  --violet-text: #6d28d9;
+  --avatar-mint-bg: #a7f3d0;
+  --avatar-mint-text: #064e3b;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
+  --danger-border: rgba(220, 38, 38, 0.35);
+  --nav-glass: rgba(255, 255, 255, 0.92);
+  --modal-backdrop: rgba(15, 23, 42, 0.45);
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
   --radius-sm: 8px;
@@ -27,25 +53,51 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #0b1120;
-  --bg-surface: #111827;
-  --bg-subtle: #1e293b;
-  --bg-elevated: #172033;
-  --border-color: #243045;
-  --text-primary: #f1f5f9;
+  --bg-page: #101827;
+  --bg-secondary: #162131;
+  --bg-surface: #1d2a3a;
+  --bg-elevated: #233247;
+  --bg-inset: #141f2e;
+  --bg-input: #111c2b;
+  --bg-subtle: #253449;
+  --bg-hover: #2b3d55;
+  --border-color: #344256;
+  --border-subtle: #28364a;
+  --border-strong: #475870;
+  --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --accent-primary: #14b8a6;
-  --accent-primary-hover: #0d9488;
-  --accent-btn-bg: #0f766e;
-  --accent-btn-hover: #0d9488;
-  --accent-mint-soft: rgba(20, 184, 166, 0.16);
-  --accent-amber: #f59e0b;
-  --accent-amber-soft: rgba(245, 158, 11, 0.16);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.16);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --accent-primary: #f59e0b;
+  --accent-primary-hover: #fbbf24;
+  --accent-btn-bg: #e58a16;
+  --accent-btn-hover: #f59e0b;
+  --accent-btn-text: #0f172a;
+  --accent-mint-soft: rgba(229, 138, 22, 0.14);
+  --accent-mint-border: rgba(245, 158, 11, 0.32);
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --accent-amber-border: rgba(245, 158, 11, 0.32);
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --success-border: rgba(34, 197, 94, 0.32);
+  --info-soft: rgba(56, 189, 248, 0.13);
+  --info-text: #7dd3fc;
+  --info-border: rgba(56, 189, 248, 0.28);
+  --indigo-soft: rgba(129, 140, 248, 0.15);
+  --indigo-text: #a5b4fc;
+  --sky-soft: rgba(56, 189, 248, 0.15);
+  --sky-text: #7dd3fc;
+  --violet-soft: rgba(167, 139, 250, 0.15);
+  --violet-text: #c4b5fd;
+  --avatar-mint-bg: rgba(229, 138, 22, 0.18);
+  --avatar-mint-text: #fbbf24;
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.34);
+  --nav-glass: rgba(22, 33, 49, 0.94);
+  --modal-backdrop: rgba(8, 13, 24, 0.72);
+  --shadow-sm: 0 1px 2px rgba(7, 12, 22, 0.24);
+  --shadow-md: 0 10px 26px rgba(7, 12, 22, 0.38);
 }
 
 *,
@@ -56,12 +108,6 @@
 
 html {
   scroll-behavior: smooth;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
 }
 
 html,
@@ -103,6 +149,12 @@ textarea {
   font-family: inherit;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -135,62 +187,32 @@ textarea:focus-visible {
   transform: translateY(-1px);
 }
 
-[data-theme="dark"] .profile-skill-row,
-[data-theme="dark"] .disc-swap-box {
-  background: rgba(20, 184, 166, 0.1);
-  border-color: rgba(20, 184, 166, 0.3);
+[data-theme="dark"] .theme-toggle-btn {
+  background: var(--bg-elevated);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
 }
 
-[data-theme="dark"] .disc-swap-box--teach {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.3);
+[data-theme="dark"] .theme-toggle-btn:hover {
+  background: var(--accent-mint-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
-[data-theme="dark"] .profile-slot-pill,
-[data-theme="dark"] .disc-overlap-pill,
-[data-theme="dark"] .disc-matches-pill,
-[data-theme="dark"] .moderation-protocol-banner {
-  background: var(--bg-subtle);
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  color-scheme: dark;
+  background-color: var(--bg-input);
   border-color: var(--border-color);
   color: var(--text-primary);
 }
 
-[data-theme="dark"] input,
-[data-theme="dark"] select,
-[data-theme="dark"] textarea {
-  color-scheme: dark;
-}
-
-/* Dark-mode pastel pill & badge overrides so text is always crisp */
-[data-theme="dark"] .landing-topic-pill--blue,
-[data-theme="dark"] .moderation-target-pill--post,
-[data-theme="dark"] .moderation-status-pill--reviewed,
-[data-theme="dark"] .users-role-pill,
-[data-theme="dark"] .verif-status-pill--reviewed {
-  background: rgba(59, 130, 246, 0.18);
-  color: #93c5fd;
-}
-
-[data-theme="dark"] .moderation-target-pill--comment {
-  background: rgba(139, 92, 246, 0.18);
-  color: #c4b5fd;
-}
-
-[data-theme="dark"] .moderation-target-pill,
-[data-theme="dark"] .ex-avatar--alt,
-[data-theme="dark"] .ex-status-pill--cancelled,
-[data-theme="dark"] .ex-status-pill--rejected,
-[data-theme="dark"] .skills-cat-count,
-[data-theme="dark"] .skills-badge-blue,
-[data-theme="dark"] .user-avatar {
-  background: rgba(99, 102, 241, 0.18);
-  color: #a5b4fc;
-}
-
-[data-theme="dark"] .moderation-avatar,
-[data-theme="dark"] .comm-avail-badge {
-  background: rgba(14, 165, 233, 0.18);
-  color: #7dd3fc;
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-input);
 }
 
 /* Dark-mode Recharts tooltips */
@@ -211,41 +233,74 @@ textarea:focus-visible {
   color: var(--text-secondary) !important;
 }
 
-/* Accessible WCAG AA contrast for solid teal buttons/badges in Dark Mode */
+/* Semantic success, approved, and active status pills/alerts in Dark Mode */
+[data-theme="dark"] .profile-verified-pill,
+[data-theme="dark"] .verif-status-pill--approved,
+[data-theme="dark"] .status-pill--active,
+[data-theme="dark"] .exch-status-pill--accepted,
+[data-theme="dark"] .ex-status-pill--accepted,
+[data-theme="dark"] .ex-status-pill--completed,
+[data-theme="dark"] .moderation-status-pill--resolved,
+[data-theme="dark"] .cal-status-pill--scheduled,
+[data-theme="dark"] .chat-conn-pill--online,
+[data-theme="dark"] .auth-success,
+[data-theme="dark"] .admin-alert--success,
+[data-theme="dark"] .users-alert--success,
+[data-theme="dark"] .profile-alert--success,
+[data-theme="dark"] .disc-alert--success,
+[data-theme="dark"] .exch-alert--success,
+[data-theme="dark"] .comm-alert--success,
+[data-theme="dark"] .cal-alert--success {
+  background-color: var(--success-soft);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+/* Warm orange primary CTAs, active pills, and avatars in Dark Mode */
 [data-theme="dark"] .landing-cta-pill,
 [data-theme="dark"] .landing-chat-send,
 [data-theme="dark"] .auth-submit-btn,
 [data-theme="dark"] .admin-profile-avatar,
 [data-theme="dark"] .user-avatar--admin,
 [data-theme="dark"] .verif-tab.active,
+[data-theme="dark"] .verif-approve-btn,
+[data-theme="dark"] .overview-retry-btn,
 [data-theme="dark"] .skills-add-btn,
 [data-theme="dark"] .skills-seg-btn.active,
 [data-theme="dark"] .exchanges-view-btn.active,
 [data-theme="dark"] .exchanges-status-tab.active,
 [data-theme="dark"] .moderation-tab--active,
 [data-theme="dark"] .moderation-page-indicator,
+[data-theme="dark"] .page-btn.active,
 [data-theme="dark"] .member-user-avatar,
 [data-theme="dark"] .member-profile-icon-btn,
+[data-theme="dark"] .member-chat-fab,
 [data-theme="dark"] .profile-btn-primary,
 [data-theme="dark"] .disc-request-btn:not(.disc-request-btn--sent),
 [data-theme="dark"] .disc-cat-pill.active,
 [data-theme="dark"] .exch-btn-accept,
+[data-theme="dark"] .exch-filter-pill.active,
 [data-theme="dark"] .comm-avatar,
 [data-theme="dark"] .comm-post-btn,
 [data-theme="dark"] .comm-comment-send,
 [data-theme="dark"] .chat-count-badge,
 [data-theme="dark"] .chat-conv-item.active .chat-avatar,
 [data-theme="dark"] .chat-avatar--teal,
-[data-theme="dark"] .chat-msg-row--own .chat-msg-bubble,
 [data-theme="dark"] .chat-send-btn,
 [data-theme="dark"] .cal-tab.active .cal-tab-count,
 [data-theme="dark"] .cal-btn-primary {
   background-color: var(--accent-btn-bg);
-  color: #ffffff;
+  border-color: var(--accent-btn-bg);
+  color: var(--accent-btn-text);
 }
 
 [data-theme="dark"] .landing-cta-pill:hover,
 [data-theme="dark"] .auth-submit-btn:hover:not(:disabled),
+[data-theme="dark"] .verif-approve-btn:hover:not(:disabled),
+[data-theme="dark"] .overview-retry-btn:hover,
+[data-theme="dark"] .skills-add-btn:hover,
+[data-theme="dark"] .member-profile-icon-btn:hover,
+[data-theme="dark"] .member-chat-fab:hover,
 [data-theme="dark"] .profile-btn-primary:hover:not(:disabled),
 [data-theme="dark"] .disc-request-btn:not(.disc-request-btn--sent):hover:not(:disabled),
 [data-theme="dark"] .exch-btn-accept:hover:not(:disabled),
@@ -254,4 +309,6 @@ textarea:focus-visible {
 [data-theme="dark"] .chat-send-btn:hover:not(:disabled),
 [data-theme="dark"] .cal-btn-primary:hover:not(:disabled) {
   background-color: var(--accent-btn-hover);
+  border-color: var(--accent-btn-hover);
+  color: var(--accent-btn-text);
 }

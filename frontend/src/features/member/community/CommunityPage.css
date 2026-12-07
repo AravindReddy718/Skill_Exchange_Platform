@@ -118,8 +118,8 @@
 }
 
 .comm-avatar--slate {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--sky-soft);
+  color: var(--sky-text);
 }
 
 .comm-avatar--sm {
@@ -507,7 +507,7 @@
 .comm-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--modal-backdrop);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -546,6 +546,27 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+[data-theme="dark"] .comm-thread-box {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .comm-comment-item {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .comm-refresh-btn,
+[data-theme="dark"] .comm-icon-btn:not(.comm-icon-btn--danger),
+[data-theme="dark"] .comm-like-btn:not(.liked),
+[data-theme="dark"] .comm-load-more {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .comm-comment-stat {
+  background: var(--bg-inset);
 }
 
 @media (max-width: 640px) {

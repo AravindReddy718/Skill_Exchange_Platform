@@ -144,7 +144,8 @@
   font-size: 11px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
 }
 
 .verif-tab.active .verif-tab-badge {
@@ -384,7 +385,7 @@
 .verif-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--modal-backdrop);
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
@@ -656,7 +657,7 @@
 .verif-doc-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--modal-backdrop);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -698,7 +699,7 @@
 }
 
 .verif-doc-preview-box {
-  background: #f5f7ff;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 36px 24px;
@@ -781,6 +782,33 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+[data-theme="dark"] .verif-tabs {
+  background: var(--bg-inset);
+}
+
+[data-theme="dark"] .verif-tab.active .verif-tab-badge {
+  background: rgba(15, 23, 42, 0.22);
+  color: var(--accent-btn-text);
+}
+
+[data-theme="dark"] .verif-refresh-btn,
+[data-theme="dark"] .verif-close-btn,
+[data-theme="dark"] .verif-reject-btn {
+  background: var(--bg-elevated);
+}
+
+[data-theme="dark"] .verif-table th {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .verif-status-banner,
+[data-theme="dark"] .verif-cred-grid,
+[data-theme="dark"] .verif-evidence-box,
+[data-theme="dark"] .verif-doc-preview-box {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
 }
 
 @media (max-width: 1100px) {
